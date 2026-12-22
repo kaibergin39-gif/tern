@@ -1,0 +1,967 @@
+/* The writing canvas and file editor share Tern's local fonts and colour palette. */
+.mdStudio,
+.mdDialog {
+  --code: 'SFMono-Regular', Menlo, 'Liberation Mono', monospace;
+  --rule: #dcdfd6;
+}
+.mdStudio .editbar {
+  padding-inline: clamp(20px, 2.4vw, 36px);
+}
+.mdStudio .path {
+  font-size: 15px;
+  gap: 12px;
+}
+.mdStudio .path strong {
+  font: 500 14px var(--code);
+  color: var(--ink);
+}
+.mdStudio .editbar .quiet {
+  padding-inline: 9px;
+}
+.mdBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(267px, 22vw, 340px);
+  flex: 1;
+  min-height: 0;
+}
+.fileDesk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(24px, 4.7vh, 60px) clamp(28px, 3.8vw, 72px) 25px;
+  overflow: auto;
+}
+.fileHeader h1 {
+  font-size: clamp(37px, 3.28vw, 53px);
+  font-weight: 470;
+}
+.fileHeader p {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.mdToggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #24564e;
+  font-size: 13px;
+  font-weight: 580;
+  cursor: pointer;
+}
+.mdToggle input {
+  position: absolute;
+  opacity: 0;
+}
+.mdToggle span {
+  display: inline-block;
+  width: 33px;
+  height: 19px;
+  border-radius: 20px;
+  background: #a2a9a4;
+  position: relative;
+  transition: background 0.15s;
+}
+.mdToggle span:before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+  background: white;
+  border-radius: 20px;
+  transition: transform 0.15s;
+}
+.mdToggle input:checked + span {
+  background: #176a59;
+}
+.mdToggle input:checked + span:before {
+  transform: translateX(14px);
+}
+.mdToggle input:focus-visible + span {
+  outline: 2px solid #e48958;
+  outline-offset: 3px;
+}
+.fileLibrary {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border-left: 1px solid var(--rule);
+  padding: 30px clamp(17px, 1.9vw, 33px) 26px;
+  background: #f8f8f3;
+}
+.mdStudio .mdPathLayer {
+  color: var(--pine);
+  font-weight: 560;
+  white-space: nowrap;
+}
+.mdLayers {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  padding: 3px;
+  margin-bottom: 13px;
+  background: #e9ece5;
+  border: 1px solid #e1e4dc;
+  border-radius: 11px;
+}
+.mdLayers button {
+  min-height: 34px;
+  border-radius: 7px;
+  font-size: clamp(12px, 1vw, 13.5px);
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 570;
+}
+.mdLayers button:hover {
+  color: var(--pine);
+  background: #ffffff60;
+}
+.mdLayers button[aria-pressed='true'] {
+  color: var(--green);
+  font-weight: 670;
+  background: white;
+  box-shadow: 0 1px 3px #163a3020;
+}
+.mdGlobal {
+  display: flex;
+  align-items: center;
+  min-height: 45px;
+  gap: 9px;
+  padding-left: 11px;
+  font-size: 13px;
+  font-weight: 540;
+  color: #295e52;
+  border: 1px solid #d6e5d9;
+  background: #edf4ed;
+  border-radius: 8px;
+}
+.fileLibrary select {
+  font-size: 14.5px;
+  border-color: #d4d7ce;
+  padding: 11px 33px 11px 39px;
+  text-overflow: ellipsis;
+}
+.fileLibrary .pick svg:first-child {
+  left: 13px;
+  color: var(--pine);
+}
+.fileLibrary .pick svg:last-child {
+  right: 13px;
+}
+.fileLabel {
+  margin: 28px 0 11px;
+  font-size: 14px;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.fileLabel span {
+  background: #e8ebe4;
+  font-size: 12px;
+  color: #445955;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+.fileLibrary nav {
+  display: grid;
+  gap: 5px;
+  margin-inline: -6px;
+}
+.fileLibrary nav button {
+  display: flex;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 13px 13px;
+  color: #394e4c;
+  gap: 11px;
+  font: 400 14px/1.35 var(--code);
+}
+.fileLibrary nav button:hover {
+  background: #e8eee8;
+}
+.fileLibrary nav .current {
+  color: #124f46;
+  background: #dcece3;
+  font-weight: 600;
+}
+.fileLibrary nav button svg {
+  width: 17px;
+}
+.fileDot,
+.changedDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid #97a09b;
+  margin-left: auto;
+}
+.fileDot.live {
+  background: #33896e;
+  border-color: #33896e;
+}
+.fileDot.waiting,
+.changedDot {
+  background: #d58130;
+  border-color: #d58130;
+}
+.statusKey {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  color: #5a6a67;
+  margin: 18px 0 28px;
+  border-top: 1px solid var(--rule);
+  padding-top: 17px;
+}
+.statusKey .fileDot {
+  margin-left: 9px;
+}
+.statusKey .fileDot:first-child {
+  margin-left: 0;
+}
+.fileBudget {
+  margin-top: auto;
+  color: #576764;
+  font-size: 12px;
+  padding: 12px 0 0;
+}
+.fileBudget b {
+  font-size: 13px;
+  color: #314441;
+}
+.fileBudget .ib {
+  min-height: 24px;
+  width: 24px;
+  padding: 2px;
+}
+.fileBudget .ib svg {
+  width: 16px;
+}
+.fileBudget progress {
+  appearance: none;
+  display: block;
+  margin: 10px 0;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.fileBudget progress::-webkit-progress-bar {
+  background: #e3e7df;
+}
+.fileBudget progress::-webkit-progress-value {
+  background: #398774;
+  border-radius: 5px;
+}
+.fileBudget .outline {
+  color: #18554c;
+  margin-top: 19px;
+  height: 40px;
+}
+.fileTop,
+.fileTop nav,
+.mdTools,
+.mdTools span,
+.mdMeta,
+#mdFooter,
+.approvalState,
+.mdDecision,
+.mdSummary,
+.mdComparison .diffLabel,
+.ruleBanner {
+  display: flex;
+  align-items: center;
+}
+.fileTop,
+.mdTools,
+.mdMeta,
+#mdFooter,
+.mdComparison .diffLabel {
+  justify-content: space-between;
+}
+.fileTop {
+  margin-top: clamp(14px, 3.6vh, 42px);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.fileTop nav {
+  gap: 23px;
+}
+.fileTop nav button {
+  border-radius: 0;
+  color: #62726f;
+  font-size: 14px;
+  font-weight: 540;
+  min-height: 46px;
+  position: relative;
+}
+.fileTop nav [aria-pressed='true'] {
+  color: var(--pine);
+  font-weight: 650;
+}
+.fileTop nav [aria-pressed='true']:after,
+.fileTop nav button:hover:after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  background: var(--pine);
+}
+.fileTop .quiet {
+  padding: 7px 4px;
+  font-size: 13.5px;
+  gap: 6px;
+}
+.fileTop .quiet svg {
+  width: 16px;
+}
+.filePad {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 228px;
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px #19393204;
+  background: white;
+}
+.mdTools {
+  flex: none;
+  padding: 7px 11px 7px 17px;
+  border-bottom: 1px solid #e6e8df;
+  background: #fafbf7;
+}
+.mdTools > span {
+  font: 13px var(--code);
+  gap: 8px;
+  color: #394e48;
+}
+.mdTools .flex {
+  gap: 2px;
+}
+.mdTools i {
+  height: 17px;
+  width: 1px;
+  background: var(--rule);
+  margin: 0 6px;
+}
+.mdTools .ib {
+  width: 31px;
+  min-height: 30px;
+  padding: 4px;
+  color: #45605a;
+  border-radius: 6px;
+}
+.mdTools .ib svg {
+  width: 16px;
+}
+.mdSource {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  position: relative;
+  grid-template-columns: 45px minmax(0, 1fr);
+  overflow: hidden;
+}
+.mdLines {
+  background: #fcfcf9;
+  border-right: 1px solid #eff0e9;
+  text-align: right;
+  font: 13px/28px var(--code);
+  padding: 21px 12px 21px 0;
+  overflow: hidden;
+  user-select: none;
+  color: #84918d;
+}
+.mdStudio #mdInput,
+.mdMeasure {
+  display: block;
+  color: #193e38;
+  letter-spacing: -0.01em;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+  font: 15px/28px var(--code);
+  word-break: normal;
+}
+.mdMeasure {
+  position: absolute;
+  visibility: hidden;
+  left: 45px;
+  top: 0;
+  pointer-events: none;
+}
+.mdStudio #mdInput {
+  outline: none;
+  border: none;
+  resize: none;
+  padding: 21px 19px;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+}
+.mdStudio #mdInput::placeholder {
+  color: #738781;
+}
+.filePad:focus-within {
+  border-color: #62998b;
+  box-shadow: 0 0 0 3px #3987750e;
+}
+.mdMeta {
+  padding: 10px 16px;
+  border-top: 1px solid #edf0e9;
+  color: #647873;
+  font-size: 12px;
+  gap: 7px;
+}
+.mdMeta #fileSave {
+  color: #346859;
+}
+.mdPreview,
+.fileDiff {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 25px 31px;
+  overflow-wrap: anywhere;
+}
+.mdPreview {
+  font: 400 20px/1.65 var(--serif);
+}
+.mdPreview .mdHeading {
+  font: 510 24px/1.25 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 8px 0;
+}
+.mdPreview .mdH1 {
+  font-size: 33px;
+}
+.mdBlank {
+  height: 12px;
+}
+.mdPreview .mdBullet {
+  position: relative;
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.mdBullet:before {
+  content: '•';
+  color: var(--pine);
+  position: absolute;
+  left: 2px;
+}
+.mdPreview blockquote {
+  border-left: 2px solid #83a394;
+  padding-left: 15px;
+  font-style: italic;
+}
+#mdFooter {
+  padding-top: 21px;
+  gap: 12px;
+}
+.approvalState {
+  gap: 11px;
+  color: #246858;
+}
+.approvalState.waiting {
+  color: #985121;
+}
+.approvalState b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.approvalState small {
+  font-size: 12px;
+  color: #60736e;
+  margin-top: 1px;
+  overflow-wrap: anywhere;
+}
+#mdFooter button {
+  min-height: 41px;
+  flex-shrink: 0;
+  padding: 9px 16px;
+}
+.mdDialog {
+  width: min(720px, 92vw);
+  padding: 27px 31px;
+}
+.mdDialog.promptDialog {
+  width: min(800px, 92vw);
+}
+.mdSummary {
+  gap: 8px;
+  font-size: 13px;
+  color: #24574e;
+  margin: 13px 0 6px;
+  font-weight: 560;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.mdSummary i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #73827d;
+}
+.mdComparison {
+  margin: 20px 0 8px;
+  display: grid;
+  gap: 13px;
+}
+.mdComparison section {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.mdComparison .diffLabel {
+  padding: 9px 16px;
+  background: #f6f7f3;
+  font-weight: 640;
+  font-size: 13px;
+  border-bottom: 1px solid var(--rule);
+}
+.mdComparison section:last-child .diffLabel {
+  background: #e3f0e9;
+  color: #144f45;
+}
+.mdComparison small {
+  margin: 0;
+  font-size: 12px;
+}
+.mdComparison pre,
+.mdDialog pre {
+  padding: 13px 16px;
+  margin: 0;
+  font: 14px/1.72 var(--code);
+  color: #284840;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  max-height: 24vh;
+  overflow: auto;
+}
+.mdComparison pre span {
+  color: var(--muted);
+  font-style: italic;
+}
+.mdComparison ins {
+  color: #165342;
+  text-decoration-color: #53967b;
+  background: #d5f1df;
+}
+.mdComparison del {
+  color: #953915;
+  background: #ffeadf;
+}
+.fileDiff {
+  padding: 16px;
+}
+.fileDiff .mdComparison {
+  margin: 0;
+}
+.fileDiff pre {
+  overflow: visible;
+  max-height: none;
+}
+.mdDecision {
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+.mdDecision button:first-child {
+  margin-right: auto;
+}
+.mdDecision .primary {
+  padding-inline: 18px;
+}
+.mdDialog details {
+  margin: 10px 0;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.mdDialog summary {
+  cursor: pointer;
+  padding: 12px 17px;
+  font-size: 14px;
+  font-weight: 590;
+}
+.mdDialog details[open] summary {
+  background: #eff3ea;
+}
+.mdDialog details .outline {
+  margin: 0 18px 16px;
+}
+.mdRequestLayers {
+  margin-block: 16px;
+  border-block: 1px solid var(--rule);
+}
+.mdRequestLayers section {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-block: 11px;
+}
+.mdRequestLayers section + section {
+  border-top: 1px solid #edefe8;
+}
+.mdRequestLayers b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 12px;
+}
+.mdRequestLayers strong {
+  font-size: 14px;
+  font-weight: 660;
+  margin-right: 10px;
+}
+.mdRequestLayers strong + span {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.appliedFiles {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-top: 7px;
+}
+.appliedFiles span {
+  padding: 5px 8px;
+  background: #e4efe8;
+  color: #18554b;
+  font: 12px var(--code);
+  border-radius: 6px;
+}
+.mdDialog.promptDialog pre {
+  max-height: clamp(120px, calc(44vh - 200px), 275px);
+  font-size: 13px;
+}
+.ruleBanner {
+  border-bottom: 1px solid #d5e0d6;
+  background: #ecf5ef;
+  gap: 11px;
+  padding: 9px 25px;
+  color: #155a4d;
+  font-size: 13px;
+}
+.ruleBanner.pending {
+  background: #fff5e0;
+  color: #814923;
+  border-bottom-color: #efdcb8;
+}
+.ruleBanner > div {
+  display: flex;
+  gap: 15px;
+  align-items: baseline;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.ruleBanner b {
+  font-weight: 660;
+}
+.ruleBanner .ib {
+  padding: 3px;
+  min-height: 29px;
+  width: 29px;
+  color: inherit;
+}
+.ruleBanner .ib svg {
+  width: 16px;
+}
+.ruleBanner .bannerBtn {
+  font-size: 13px;
+  border: 1px solid #174b3840;
+  border-radius: 7px;
+  background: #ffffffa8;
+  padding: 6px 12px;
+  min-height: 29px;
+}
+.ruleBanner .bannerBtn:hover {
+  background: white;
+}
+#mdAccess .fileAccess {
+  font-size: 13px;
+  gap: 7px;
+  padding: 7px 9px;
+  margin-right: 8px;
+  color: var(--pine);
+  font-weight: 570;
+}
+#mdAccess .fileAccess:hover {
+  background: #e6efe7;
+}
+#mdAccess .fileAccess svg {
+  width: 16px;
+}
+#mdAccess .fileAccess em {
+  font-size: 11.5px;
+  background: #f2d5a5;
+  border-radius: 7px;
+  font-style: normal;
+  padding: 2px 6px;
+  color: #69381c;
+}
+.writer.focused #mdAccess,
+.writer.focused #mdBanner {
+  display: none;
+}
+.obshead {
+  margin-top: 12px;
+}
+.rule.observed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  display: grid;
+}
+.voicehead > .outline {
+  margin-left: auto;
+}
+#ruleTarget {
+  margin-top: 7px;
+}
+.inspector .refrow .flex {
+  gap: 3px;
+}
+@media (min-width: 761px) and (max-width: 1220px) {
+  .editTools .saveState {
+    display: none;
+  }
+  .fileDesk {
+    padding: 25px 23px 20px;
+  }
+  .fileLibrary {
+    padding: 22px 18px;
+  }
+  .fileTop nav {
+    gap: 16px;
+  }
+  .mdTools .ib {
+    width: 26px;
+  }
+  .mdTools .flex {
+    gap: 0;
+  }
+  .mdBody {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .mdStudio .path {
+    gap: 8px;
+  }
+  .mdStudio #mdInput,
+  .mdMeasure {
+    font-size: 14px;
+  }
+  .fileTop .quiet {
+    font-size: 13px;
+  }
+  .ruleBanner > div {
+    gap: 8px;
+  }
+}
+@media (min-width: 761px) and (max-height: 798px) {
+  .fileDesk {
+    padding-block: 20px 18px;
+  }
+  .fileLibrary {
+    padding-block: 18px;
+  }
+  .mdLayers {
+    margin-bottom: 9px;
+  }
+  .fileHeader h1 {
+    font-size: 36px;
+  }
+  .fileHeader p {
+    margin-top: 4px;
+  }
+  .fileTop {
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+  .fileLabel {
+    margin-top: 16px;
+  }
+  .fileLibrary nav button {
+    padding-block: 8px;
+  }
+  .statusKey {
+    margin: 8px 0;
+    padding-top: 12px;
+  }
+  .fileBudget .outline {
+    margin-top: 10px;
+  }
+  #mdFooter {
+    padding-top: 13px;
+  }
+  .writer .low:before {
+    display: none;
+  }
+  .writer .low {
+    padding-top: 12px;
+  }
+}
+@media (min-width: 761px) and (max-height: 660px) {
+  .fileLibrary {
+    padding-block: 14px;
+  }
+  .fileLibrary nav {
+    gap: 2px;
+  }
+  .fileLabel {
+    margin: 13px 0 7px;
+  }
+  .fileBudget {
+    padding-top: 4px;
+  }
+  .fileBudget progress {
+    margin-block: 7px;
+  }
+}
+@media (max-width: 930px) {
+  .fileTop nav {
+    gap: 12px;
+  }
+  #mdAccess .fileAccess span,
+  .ruleBanner > div > span {
+    display: none;
+  }
+  .editTools i {
+    display: none;
+  }
+  .mdStudio .editbar .quiet {
+    font-size: 0;
+    gap: 0;
+  }
+  .mdStudio .path > .mdTrail,
+  .mdStudio .path > .mdTrail + svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .mdBody {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+  .fileDesk {
+    padding: 25px 18px 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .filePad {
+    height: 420px;
+  }
+  .mdStudio #mdInput,
+  .mdMeasure {
+    font-size: 13px;
+  }
+  .mdSource {
+    grid-template-columns: 33px minmax(0, 1fr);
+  }
+  .fileHeader h1 {
+    font-size: 34px;
+  }
+  .fileHeader p {
+    font-size: 13px;
+  }
+  .mdTools .flex {
+    gap: 0;
+  }
+  .mdTools .ib {
+    width: 26px;
+    min-height: 29px;
+  }
+  .mdTools {
+    padding: 5px 7px;
+  }
+  .mdTools > span {
+    font-size: 12px;
+    gap: 3px;
+    overflow: hidden;
+  }
+  .mdTools > span svg,
+  .fileTop .quiet svg {
+    display: none;
+  }
+  .mdStudio .editbar {
+    padding: 0 10px;
+  }
+  .mdStudio .editbar .flex {
+    gap: 4px;
+  }
+  .fileLibrary {
+    padding: 16px 21px;
+    flex-shrink: 0;
+  }
+  .fileTop {
+    margin-top: 14px;
+  }
+  .fileTop nav button,
+  .fileTop .quiet {
+    font-size: 13px;
+  }
+  .fileTop .quiet {
+    padding: 4px;
+  }
+  .ruleBanner {
+    padding: 8px;
+    gap: 6px;
+  }
+  .ruleBanner .bannerBtn {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .mdDecision {
+    flex-wrap: wrap;
+  }
+  .mdDialog {
+    padding: 16px;
+  }
+  .mdDecision .small {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .editTools [data-a='focus'] {
+    display: none;
+  }
+  .editTools .fileAccess {
+    margin-right: 0 !important;
+  }
+  .mdMeta {
+    font-size: 11px;
+  }
+  #mdFooter .small {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .approvalState {
+    gap: 6px;
+  }
+}
+@media (max-width: 540px) {
+  .mdStudio .path > .mdPathLayer,
+  .mdStudio .path > .mdPathLayer + svg {
+    display: none;
+  }
+}

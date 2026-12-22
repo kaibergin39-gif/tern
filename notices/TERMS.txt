@@ -1,0 +1,28 @@
+Tern uses Electron 45.8.2 and llama.cpp b13368. The writing models
+are published by Qwen under the Apache 2.0 licence. Tern uses the
+following Q4_K_M GGUF conversions by Unsloth without further changes.
+
+Qwen3-4B-Instruct-2507
+https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF
+revision a06e946bb6b655725eafa393f4a9745d460374c9.
+
+Qwen3-1.7B
+https://huggingface.co/unsloth/Qwen3-1.7B-GGUF
+revision d7f544eead698dbd1f15126ef60b45a1e1933222.
+
+The offline edition includes model weights. The smaller application
+can import or download the same files during setup.
+
+The model licence appears in LICENSE.Qwen3. DM Sans, Newsreader and Lucide
+licences accompany this notice. Additional notices are included alongside the
+engine (../engine relative to the app directory), the JavaScript libraries in
+node_modules, and the Electron and Chromium files in Contents/Resources.
+
+Optional training uses MLX, MLX-LM, CPython and their dependencies.
+The separate setup utility downloads these components from the upstream
+distributions. The installer preserves the licence notices in their packages.
+The training packs use the following unmodified Qwen conversions.
+https://huggingface.co/mlx-community/Qwen3-1.7B-4bit
+revision 3b1b1768f8f8cf8351c712464f906e86c2b8269e
+https://huggingface.co/mlx-community/Qwen3-4B-Instruct-2507-4bit
+revision 50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b

@@ -1,0 +1,28 @@
+node_modules/
+engine/
+*.gguf
+*.part
+*.copy
+test-run-*/
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+*.safetensors
+*.jsonl
+*.docx
+*.pdf
+Training Assets/
+Training Packs/
+voice-adapters/
+studio*.json
+*.app/
+*.dmg
+*.log
+*.key
+*.pem
+*.p12
+*-run-*/

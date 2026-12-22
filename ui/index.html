@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tern</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="instructions.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="edits.js"></script>
+    <script defer src="editor.js"></script>
+    <script defer src="signals.js"></script>
+    <script defer src="instructions.js"></script>
+    <link rel="stylesheet" href="flow.css" />
+    <link rel="stylesheet" href="review.css" />
+    <script defer src="rule-state.js"></script>
+    <script defer src="flow.js"></script>
+    <script defer src="review.js"></script>
+    <script defer src="direction.js"></script>
+    <link rel="stylesheet" href="training.css" />
+    <script defer src="training.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main id="root"></main>
+    <dialog id="dialog" aria-labelledby="modalHeading"></dialog>
+    <div id="notice" class="notice" role="status"></div>
+    <div id="saveError" role="alert" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="t" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff5d8"/><stop offset="1" stop-color="#eddfc0"/></linearGradient>
+<linearGradient id="s" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f47e3e"/><stop offset="1" stop-color="#db5029"/></linearGradient>
+<clipPath id="b"><rect x="94" y="94" width="836" height="836" rx="190"/></clipPath>
+</defs>
+<g clip-path="url(#b)"><path fill="url(#t)" d="M0 0h1024v1024H0z"/>
+<circle cx="612" cy="461" r="217" fill="url(#s)"/>
+<path fill="#438680" d="M0 726 Q240 620 502 686 T1030 637V1024H0Z"/>
+<path fill="#105b52" d="M0 842 Q231 690 540 749 T1030 715V1024H0Z"/>
+<path fill="#0b383b" d="M0 813 Q182 877 525 826 T1030 868V1024H0Z"/>
+<path fill="#0a4140" d="M155 253 Q336 262 537 489 Q674 323 875 318 Q727 372 643 483 L786 478 L636 518 Q586 573 488 566 L283 664 L384 548 L205 558 L403 490 Q308 358 155 253Z"/>
+<path fill="#fff2d6" d="M254 310Q346 341 541 518L449 490Z"/>
+</g></svg>
