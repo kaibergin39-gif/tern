@@ -1,0 +1,41 @@
+name: Apple silicon preview
+on:
+  push:
+    tags: ['v2.5.0-preview.1']
+permissions: {}
+jobs:
+  verify-and-publish:
+    if: github.repository == 'kaibergin39-gif/tern'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test the tagged source
+        run: |
+          npm ci --omit=optional --ignore-scripts
+          npm test
+          bash -n "scripts/Prepare Training.command"
+          python3 -I -B test/worker_test.py
+      - name: Assemble, sign and verify the arm64 archive
+        run: |
+          python3 scripts/engine.py
+          python3 scripts/package.py --output Tern-2.5-Mac.zip
+          git archive --prefix=tern/ --format=zip -o Tern-2.5-Source.zip HEAD
+          sha256sum Tern-2.5-Mac.zip Tern-2.5-Source.zip > Tern-2.5-Checksums.txt
+          sha256sum --check Tern-2.5-Checksums.txt
+      - name: Publish preview and matching checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "Tern 2.5 · Local voice training for Apple silicon" \
+            --notes-file docs/preview.md \
+            Tern-2.5-Mac.zip Tern-2.5-Source.zip Tern-2.5-Checksums.txt
