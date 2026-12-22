@@ -20,7 +20,8 @@ dialog.showOpenDialog = async (w, opts) => ({
   canceled: false,
   filePaths: opts.filters[0].extensions.includes('gguf') ? [modelPath] : [path.join(folder, 'passage.md')],
 });
-dialog.showSaveDialog = async () => ({ canceled: false, filePath: path.join(folder, 'out.txt') });
+const output = path.join(fs.mkdtempSync(folder + '-copy-'), 'out.txt');
+dialog.showSaveDialog = async () => ({ canceled: false, filePath: output });
 dialog.showErrorBox = (title, body) => {
   console.error(title, body);
   app.exit(1);
@@ -225,8 +226,8 @@ async function test(win) {
   await until('document.querySelector(\'[data-a="accept"]\')');
   await click('discard');
   assert.equal('', await js('document.querySelector("#draft").value'));
-  await click('options', 'delete', 'confirmDelete', 'export');
-  assert.equal(first, fs.readFileSync(path.join(folder, 'out.txt'), 'utf8'));
+  await click('options', 'delete', 'confirmDelete', 'saveAs', 'saveFormat:txt');
+  assert.equal(first, fs.readFileSync(output, 'utf8'));
   await click('voices', 'library');
   await shot('library');
   await click('voices');

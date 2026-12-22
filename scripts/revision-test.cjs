@@ -17,7 +17,7 @@ for (const name of ['userData', 'sessionData', 'crashDumps']) app.setPath(name, 
 fs.symlinkSync(model, path.join(folder, file));
 const store = path.join(folder, 'studio.json');
 const backup = path.join(folder, 'studio-v1.json');
-const output = path.join(folder, 'export.txt');
+const output = path.join(fs.mkdtempSync(folder + '-copy-'), 'export.txt');
 dialog.showSaveDialog = async () => ({ canceled: false, filePath: output });
 dialog.showErrorBox = (title, body) => {
   console.error(title, body);
@@ -153,7 +153,8 @@ async function test(win) {
   await until('review closed', () => !draft().review);
   assert.equal(draft().text, working);
   assert.equal(draft().comments[0].body, instruction);
-  await click('export');
+  await click('saveAs');
+  await click('saveFormat:txt');
   await until('plain-text export', () => fs.existsSync(output) && text(output) === working);
   assert.equal(text(backup), fixture);
   console.log('PASS in-place editing, shifted anchor, reload, acceptance and clean export');

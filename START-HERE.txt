@@ -1,4 +1,4 @@
-Tern 2.6 for Apple silicon  •  Writing projects
+Tern 2.7 for Apple silicon  •  Proofread and save your work
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
@@ -14,7 +14,7 @@ GGUF from its Contents/Resources folder.
    Stop if macOS reports damage or malware. Leave quarantine attributes in place.
 
 2. Open Tern. Create a project, continue the last draft or choose another
-   project. Upgrading puts older drafts in My writing. In Project files,
+   project. Pre-project drafts go into My writing. In Project files,
    add drafts and attach documents. Tern copies their text. The originals
    stay untouched. To give Tern a passage, open the file and choose Use as
    reference. Saved excerpts stay in the draft even after a file is removed.
@@ -25,12 +25,25 @@ GGUF from its Contents/Resources folder.
    None uses no personal instructions. Writing craft has its own switch.
    The ZIP contains no model weights or personal data.
 
-4. Optional instructions. Under Instructions, choose New set. Generate rules
+4. Click Proofread to check English spelling, grammar and punctuation.
+   Select a passage first to check just those words. Choose a spelling
+   preference, then apply or skip each suggestion. Command Z undoes a change.
+   Proofreading runs offline without a writing model.
+
+5. Tern autosaves drafts in its library. To save a separate file, press
+   Command S. Choose Word (.docx), Markdown (.md), plain text (.txt) or PDF.
+   Next time Command S updates that file. Shift Command S opens Save As
+   for another name, folder or format. Only the draft body is included.
+   Comments and notes stay in Tern. Use a local folder for private work.
+   Changes in other apps do not sync back. Save As asks you to choose
+   a destination again if the last file moved or changed.
+
+6. Optional instructions. Under Instructions, choose New set. Generate rules
    from writing samples or edit the six Markdown files by hand. Approve the
    changes, then select that set in Write. Editing a shared set changes future
    requests for each draft using it. Existing prose stays as written.
 
-5. Optional fine-tuning requires Apple silicon, macOS 14+, 16 GB of memory
+7. Optional fine-tuning requires Apple silicon, macOS 14+, 16 GB of memory
    and around 5 GB of free space. Quit Tern. Double-click Prepare Training.command
    from this download. It opens Terminal. Press 1 then Return for Qwen3 1.7B.
    Press 2 for 4B only if you have enough memory. The helper verifies and
@@ -38,13 +51,13 @@ GGUF from its Contents/Resources folder.
    administrator password. Setup downloads about 1.1 GB or 2.4 GB. Offline
    transfer instructions are in the repository README.
 
-6. Reopen Tern. Under Fine-tuning, create a collection of your own finished
+8. Reopen Tern. Under Fine-tuning, create a collection of your own finished
    pieces or choose samples from an instruction set. Use at least two works.
    Hold one out, review your examples, check the briefs and plug in.
    Keep the app open. Pausing keeps the model in memory. Quitting discards
    the unfinished run, unsaved selections and unsaved comparison results.
 
-7. Read the anonymous samples and vote. Save a version, then select it under
+9. Read the anonymous samples and vote. Save a version, then select it under
    Writing model in Write. Pick a base model to switch back. Removing a source
    does not erase what an adapter learned. Delete affected versions and retrain
    without that work. Protect your Mac and its backups.

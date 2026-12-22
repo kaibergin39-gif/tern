@@ -144,7 +144,7 @@ function editor() {
     '<span class="saveState">' +
     ico('CheckCloud', 15) +
     '<span id="saveStatus">' +
-    (dirty ? 'Saving…' : 'Saved on this Mac') +
+    (dirty ? 'Saving…' : 'Saved in Tern') +
     '</span></span>' +
     '<i></i>' +
     button('undo', 'Undo2', 'Undo (⌘Z)', attr(!h.undo.length)) +
@@ -157,7 +157,7 @@ function editor() {
     ) +
     '<i></i>' +
     button('options', 'MoreHorizontal', 'Draft options') +
-    btn('export', 'Export', 'Download', 'primary small') +
+    draftTools.toolbar() +
     '</div></div>' +
     '<div id="mdBanner" role="status">' +
     fileBanner(d) +
@@ -184,6 +184,8 @@ function editor() {
     btn('comment', 'Comment', 'Bubble', '', 'title="Add comment (⇧⌘M)"') +
     '<i></i>' +
     btn('quick', 'Shorten', 'Shorten') +
+    '<i></i>' +
+    button('proofread', 'Proof', 'Proofread selection (⌘;)') +
     '<i></i>' +
     button('copy', 'Copy', 'Copy selection') +
     '</div></div>'
@@ -677,6 +679,7 @@ function fillPanel() {
   updateDiff();
 }
 function mountEditor(oldScroll) {
+  draftTools.mount();
   const field = $('#draft');
   field.value = doc().text;
   field.setSelectionRange(...selection);
@@ -920,7 +923,8 @@ function onEditorInput(el, e) {
     }
     if (ed.composing) ed.composing = remap([ed.composing])[0];
     d.text = el.value;
-    queueManualSignal(before, d);
+    if (e.inputType !== 'proofreading') queueManualSignal(before, d);
+    draftTools.update();
     if (ed.priorAction) {
       d.action = ed.priorAction;
       ed.priorAction = null;
@@ -950,7 +954,10 @@ function onEditorInput(el, e) {
 }
 function canLeaveComment(a) {
   const n = ed.composing;
-  if (!n || ['saveComment', 'cancelComment', 'close', 'shortcuts', 'copy', 'export', 'stop'].includes(a))
+  if (
+    !n ||
+    ['saveComment', 'cancelComment', 'close', 'shortcuts', 'copy', 'saveDraft', 'saveAs', 'stop'].includes(a)
+  )
     return true;
   if (n.body.trim() && n.body !== byId(comments(), n.id)?.body) {
     say('Save or cancel this comment first.');
@@ -1054,7 +1061,9 @@ function shortcuts() {
         ['Focus mode', '⇧ ⌘ F'],
         ['Leave focus or dismiss', 'Esc'],
         ['New draft', '⌘ N'],
-        ['Export plain text', '⇧ ⌘ S'],
+        ['Proofread draft or selection', '⌘ ;'],
+        ['Save draft to file', '⌘ S'],
+        ['Save As', '⇧ ⌘ S'],
       ]
         .map(([label, key]) => '<p class="hrow">' + label + '<kbd>' + key + '</kbd></p>')
         .join('') +
@@ -1251,7 +1260,10 @@ const editActions = {
   options() {
     modal(
       'Draft options',
-      btn('shortcuts', 'Keyboard shortcuts', 'Key', 'outline full') +
+      btn('saveDraft', 'Save', 'Save', 'outline full') +
+        btn('saveAs', 'Save As…', 'FileDown', 'outline full') +
+        btn('proofread', 'Proofread…', 'Proof', 'outline full') +
+        btn('shortcuts', 'Keyboard shortcuts', 'Key', 'outline full') +
         btn('delete', 'Delete draft…', 'Trash2', 'quiet full'),
     );
   },
@@ -1412,6 +1424,8 @@ document.addEventListener('keydown', (e) => {
     }
   } else if (cmd && k === 'z' && (e.target.id === 'draft' || !e.target.matches('input,textarea')))
     action = e.shiftKey ? 'redo' : 'undo';
+  else if (cmd && k === 's') action = e.shiftKey ? 'saveAs' : 'saveDraft';
+  else if (cmd && k === ';') action = 'proofread';
   else if (cmd && k === 'k') action = hasSelection() ? 'askSelection' : 'openRequest';
   else if (cmd && k === 'm' && e.shiftKey) action = 'comment';
   else if (cmd && k === 'f' && e.shiftKey) action = 'focus';

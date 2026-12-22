@@ -137,7 +137,12 @@ def assemble(work, cache, model, small=None):
         require(name.startswith("node_modules/") and ".." not in Path(name).parts, name)
         require(json.loads((ROOT / name / "package.json").read_text())["version"] == metadata["version"],
                 f"Run npm ci first to install the pinned {name}")
-        shutil.copytree(ROOT / name, installed / name, ignore=shutil.ignore_patterns("node_modules"))
+        ignore = ["node_modules"]
+        if name == "node_modules/harper.js":
+            # Use only the bundled, inlined proofreading binary. Other builds
+            # include duplicate WASM assets that the offline worker never uses.
+            ignore += ["*.wasm", "slimBinary*.js", "binary.js", "*.d.ts", "tsdoc-metadata.json"]
+        shutil.copytree(ROOT / name, installed / name, ignore=shutil.ignore_patterns(*ignore))
     shutil.copytree(ROOT / "engine/darwin-arm64", resources / "engine")
     if model:
         # Use a private copy. Signing must never modify the original GGUF.
@@ -253,7 +258,12 @@ def verify(app):
             required = ["Resources/app/training/worker.py", "Resources/app/lib/pack.json", "Resources/app/ui/training.js", "Resources/app/main.cjs", "Resources/app/preload.cjs", "Resources/engine/llama-server"]
             required += ["Resources/app/ui/" + f for f in (
                 "project-state.js", "projects.js", "projects.css", "workspaces.js", "workspaces.css",
+                "draft-tools.js", "draft-tools.css",
             )]
+            required += ["Resources/app/lib/" + f for f in (
+                "document-formats.cjs", "draft-files.cjs", "print.html", "proofread.cjs", "proofreader.mjs",
+            )]
+            required.append("Resources/app/node_modules/harper.js/dist/binaryInlined.js")
             required += [f"Frameworks/{p.name}" for p in (base / "Frameworks").iterdir()
                          if p.suffix in (".app", ".framework")]
             if (root / "Resources" / SMALL).exists():
@@ -318,7 +328,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    output = args.output or ROOT.parent / ("Tern-2.6-Offline.zip" if args.model else "Tern-2.6-Mac.zip")
+    output = args.output or ROOT.parent / ("Tern-2.7-Offline.zip" if args.model else "Tern-2.7-Mac.zip")
     with tempfile.TemporaryDirectory(dir=args.cache.resolve()) as tmp:
         app = assemble(Path(tmp), args.cache, args.model, args.small)
         sign(app, args.cache)

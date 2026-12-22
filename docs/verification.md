@@ -1,4 +1,4 @@
-# Tern 2.6 verification
+# Tern 2.7 verification
 
 **Status — Apple silicon preview.** The app was assembled and tested on Linux x86-64. It has ad hoc code signatures. No Apple Developer ID signing or notarisation was performed. A native device test is required before calling this a production release.
 
@@ -6,20 +6,24 @@
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
-| Node 24 test suite | 200 passed, 0 skipped | Project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
+| Node 24 test suite | 224 passed, 0 skipped | Proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
 | Python worker tests | 6 passed, 0 skipped | Mask boundaries, example size and input checks, pressure guard, restricted paths, real 4-bit MLX updates and adapter reload on a small synthetic Qwen3 |
+| Offline English proofreading | Passed | Linux Electron with the bundled Harper worker. Checked selected text and a complete draft, all three suggestion categories, spelling preference, applying or skipping edits, comment anchors, undo and redo. Worker tests also covered Unicode spans, long documents, cancellation and all four dialects. |
+| Save and Save As | Passed | Linux Electron with native file choices stubbed. Opened all four real formats in Tern’s importer. Verified the current draft body, exclusion of comments, cancellation, per-draft destinations across reload, repeat saves, external changes and a 960 × 620 window. Node tests cover links, errors, changed files, cleanup and concurrent access. |
+| PDF printing | Passed | Separate Electron printing view. Checked page boundaries, markup handling, two different files in succession, cleanup and absence of file paths in the document. |
 | Project workspace | Passed | Linux Electron with the native file chooser stubbed. Created two projects, imported a Markdown file, checked duplicate handling, attached an excerpt, checked prompt isolation and saved model and instruction choices after reload. Moved files and drafts, renamed and deleted projects, checked original file contents and separate training documents. |
-| Desktop writing | Passed | Linux Electron with local Qwen3 1.7B GGUF generated a draft and ran editorial review. The app reopened the review and restored the original. |
-| Instructions and revisions | Passed | Linux Electron with local Qwen3 4B GGUF. Upgraded V1 and V2 libraries, tested Markdown approvals and external edits, rewrote a selected passage, checked anchored comments, reloaded and exported. |
+| Desktop writing and revisions | Passed | Real Qwen3 4B GGUF on Linux. Upgraded a V1 library, rewrote a selected passage, checked anchored comments, reloaded and saved the draft to plain text. The 1.7B generation, editorial review and V2 Markdown upgrade runs were checked in 2.6. |
 | Desktop training interface | Passed | Linux Electron, real renderer and host IPC, real persistence, fixture model process. Exercised blind voting, saving a version, selecting it independently of instructions across drafts, reload, review and switching back to a base model. |
 | npm audit --omit=dev | No known advisories reported | Covers the production npm dependency graph only. |
-| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 75 packaged files with source. No model or user library is in the archive. |
+| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 82 packaged files with source. No model or user library is in the archive. |
 
 All tests used synthetic or fictional material. The Linux Electron runs used the headless test runner with OS sandboxing disabled for that process. The build keeps renderer sandboxing, context isolation, no Node bridge beyond the explicit preload methods, a restrictive content security policy, and denied renderer networking. OS isolation still needs verification on macOS. No test establishes absence of security issues.
 
 ## Model and efficiency checks
 
-The small numerical test was rerun for 2.6. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
+In a Linux test with synthetic prose, the proofreader found a typo near the end of 399,938 characters in about 7.3 seconds. A separate 400,000-character document test recovered the manuscript in Word format using python-docx. All 82,464 words matched pdftotext extraction across 150 PDF pages. These are individual checks on Linux. Results on macOS may differ.
+
+The small numerical test was rerun for 2.7. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
 
 - The installer checks covered the pinned runtime and 40 distribution wheel hashes and reconstructed the Apple silicon runtime files on Linux. Prompt token sequences matched the two pinned Qwen3 templates for three conversation structures each.
 
@@ -30,7 +34,7 @@ The small numerical test was rerun for 2.6. Full-size worker experiments, runtim
 
 ## Required Mac checks
 
-1. On a clean Apple silicon Mac, verify the ZIP checksum and inspect the app with macOS codesign and Gatekeeper. Try a new library and a backed-up 2.5 library. Confirm My writing contains prior drafts and each draft retains its model and instructions. Quit completely, relaunch and switch projects. Check native document import and export.
+1. On a clean Apple silicon Mac, verify the ZIP checksum and inspect the app with macOS codesign and Gatekeeper. Try a new library and a backed-up 2.6 library. Confirm My writing contains prior drafts and each draft retains its model and instructions. Quit completely, relaunch and switch projects. Test native file chooser cancellation, replacement prompts and shortcuts. Check the Word document in Pages or Word and the PDF in Preview. Test the checker with Wi-Fi off.
 2. On macOS 14 or newer, run the helper as a normal user. Check the online path and a staged offline transfer. Verify that missing or modified files prevent loading.
 3. Disconnect the network and train 1.7B on disposable works. Monitor peak unified memory, swap, thermal pressure, battery behaviour, time per step and storage. Verify pause, resume, stop, application exit, restart and cleanup after interruption.
 4. Read the anonymous samples, record constraint misses, compare with the base setup and save a version. Choose it on one draft, use a different model on another and verify independent writing, review, rollback and deletion. Check source deletion and the local erase command.
@@ -42,6 +46,8 @@ Run npm ci with the options in the README and then npm test. With the verified M
 
 ```sh
 python3 -I -B test/worker_test.py
+electron scripts/draft-tools-test.cjs
+electron scripts/pdf-desktop-test.cjs
 electron scripts/project-desktop-test.cjs
 electron scripts/training-desktop-test.cjs
 electron scripts/layer-desktop-test.cjs /path/to/Qwen3-1.7B-Q4_K_M.gguf

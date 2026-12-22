@@ -7,6 +7,9 @@ const { pathToFileURL } = require('node:url');
 const { Harness, starters, craftStarters } = require('./lib/harness.cjs');
 const { Training } = require('./lib/training.cjs');
 const { Store } = require('./lib/store.cjs');
+const { DraftFiles } = require('./lib/draft-files.cjs');
+const { renderDocument } = require('./lib/document-formats.cjs');
+const { Proofreader } = require('./lib/proofread.cjs');
 const { VoiceSetup } = require('./lib/setup.cjs');
 const { ModelFiles, catalog } = require('./lib/model.cjs');
 const { Writer } = require('./lib/engine.cjs');
@@ -69,6 +72,46 @@ function handle(name, fn) {
 }
 function wire() {
   const onboarding = new VoiceSetup(store, harness);
+  const documents = new DraftFiles(data);
+  const checker = new Proofreader();
+  app.on('will-quit', () => checker.cancel());
+  const currentDraft = (id) => {
+    const state = store.read();
+    const draft = state?.drafts.find((item) => item.id === id);
+    if (!draft || state.active !== id || draft.projectId !== state.project)
+      throw Error('Reopen the draft and try again.');
+    return draft;
+  };
+  handle('fileInfo', (id) => documents.info(currentDraft(id)));
+  handle('saveDocument', ({ id, format }) => {
+    const choose = async ({ format, defaultPath }) => {
+      const names = { docx: 'Word document', md: 'Markdown', txt: 'Plain text', pdf: 'PDF document' };
+      const { filePath, canceled } = await dialog.showSaveDialog(win, {
+        title: 'Save As',
+        buttonLabel: 'Save',
+        defaultPath,
+        filters: [{ name: names[format], extensions: [format] }],
+        properties: ['createDirectory', 'showOverwriteConfirmation'],
+      });
+      return canceled ? null : filePath;
+    };
+    return documents.save(currentDraft(id), format, choose, renderDocument);
+  });
+  handle('proofread', ({ id, start, end, dialect }) => {
+    const draft = currentDraft(id);
+    if (
+      !Number.isInteger(start) ||
+      !Number.isInteger(end) ||
+      start < 0 ||
+      start >= end ||
+      end > draft.text.length
+    )
+      throw Error('Select the passage again.');
+    if (!['British', 'American', 'Canadian', 'Australian'].includes(dialect))
+      throw Error('Choose an English spelling preference.');
+    return checker.check(draft.text.slice(start, end), dialect);
+  });
+  handle('stopProofread', () => checker.cancel());
   training = new Training({
     data,
     store,
@@ -115,7 +158,10 @@ function wire() {
     }
   }
   handle('training', (input) => {
-    if ((writing || extracting || settingUp()) && !['status', 'versions', 'stop', 'pause'].includes(input?.op))
+    if (
+      (writing || extracting || settingUp()) &&
+      !['status', 'versions', 'stop', 'pause'].includes(input?.op)
+    )
       throw Error('Wait for the current model operation.');
     return training.action(input);
   });
@@ -301,6 +347,8 @@ function wire() {
       store.write({ ...state, harnessVersion: 1 });
       harness.saved({ ...state, eraseBackup });
       training.saved({ ...state, eraseBackup });
+      documents.prune({ ...state, eraseBackup });
+      if (eraseBackup) checker.cancel();
       e.returnValue = '';
     } catch (error) {
       e.returnValue = error.code ? 'Check available storage and file permissions.' : error.message;
@@ -386,11 +434,8 @@ if (!app.requestSingleInstanceLock()) {
           label: 'File',
           submenu: [
             { label: 'New draft', accelerator: 'CmdOrCtrl+N', click: () => emit({ menu: 'new' }) },
-            {
-              label: 'Export draft…',
-              accelerator: 'CmdOrCtrl+Shift+S',
-              click: () => emit({ menu: 'export' }),
-            },
+            { label: 'Save', accelerator: 'CmdOrCtrl+S', click: () => emit({ menu: 'saveDraft' }) },
+            { label: 'Save As…', accelerator: 'CmdOrCtrl+Shift+S', click: () => emit({ menu: 'saveAs' }) },
             { type: 'separator' },
             { role: 'close' },
           ],
@@ -405,6 +450,8 @@ if (!app.requestSingleInstanceLock()) {
             { role: 'copy' },
             { role: 'paste' },
             { role: 'selectAll' },
+            { type: 'separator' },
+            { label: 'Proofread…', accelerator: 'CmdOrCtrl+;', click: () => emit({ menu: 'proofread' }) },
           ],
         },
         {

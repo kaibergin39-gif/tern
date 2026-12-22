@@ -26,6 +26,10 @@ for (const method of [
   'write',
   'import',
   'export',
+  'saveDocument',
+  'fileInfo',
+  'proofread',
+  'stopProofread',
 ]) {
   api[method] = async (arg) => {
     const { value, error } = await ipcRenderer.invoke(method, arg);

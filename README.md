@@ -1,6 +1,6 @@
 # Tern
 
-An offline writing studio for Apple silicon. **Tern 2.6** keeps drafts and reference files together in projects. Build your own instructions, optionally train a local model and choose either or both for each draft.
+An offline writing studio for Apple silicon. **Tern 2.7** adds offline proofreading and file saving to the project editor. Build your own instructions, optionally train a local model and choose either or both for each draft.
 
 **Release status** — This is an ad hoc signed test build. Native Mac launch, the optional installer and Metal performance on a 16 GB Air still need device verification. No Apple notarisation or Developer ID signing is included. See [getting started](START-HERE.txt) and [verification notes](docs/verification.md).
 
@@ -17,6 +17,31 @@ Open Tern and choose **Create project**. On your next launch, **Continue** reope
 - **Your originals stay untouched.** File changes in Finder do not sync. Moving or removing a file leaves excerpts already copied to drafts intact. Attachments never automatically become model context, instruction samples or training data.
 
 [See the project dashboard](docs/project-files.png) · [See the writing controls](docs/writing.png)
+
+## Proofread and save
+
+You can write, check your text and save a document without downloading an AI model.
+
+1. In **Write**, click **Proofread** or press **⌘;**. Highlight a passage first to check only that selection. Otherwise Tern checks the whole draft.
+2. Review each spelling, grammar or punctuation suggestion in context. Pick an alternative if offered. Choose **Apply change** or **Skip**. Close the window whenever you like. Use **⌘Z** to undo an applied correction.
+3. Choose **Save** (⌘S) and pick a format and location. Subsequent saves update that file. **Save As** (⇧⌘S or the arrow beside Save) chooses a new file for this draft. Each draft remembers its own choice across restarts.
+
+| Format | Saved result |
+| --- | --- |
+| Word (.docx) | Editable paragraphs, blank lines and tabs in a Word document |
+| Markdown (.md) | UTF-8 text with your Markdown syntax preserved |
+| Plain text (.txt) | UTF-8 text as typed |
+| PDF (.pdf) | A4 pages in a book typeface with print margins |
+
+![Review a suggested correction without changing the rest of the draft](docs/proofread.png)
+
+[See the Save As menu](docs/save-as.png)
+
+**Library and files.** Tern keeps autosaving in its private library. A small amber dot on Save marks edits since the last file save. Hover over Save to see the filename. Only explicit saves write to that file. If it moved or changed externally, Tern asks you to choose again. Edits made in other apps do not sync back. Deleting a draft forgets its destination and leaves the saved file on disk.
+
+**What goes into the file.** All four formats contain the current draft body, including pending edits. The draft title suggests the filename. Include it in the body if it should appear on the page. Comments, references, instructions and review history stay in Tern. The editor works with text. Markdown characters stay literal in Word and PDF. For PDF, split drafts with more than 20,000 line breaks. Choose an on-device folder if you want to avoid cloud sync.
+
+**Language.** The offline English checker uses [Harper](https://github.com/Automattic/harper) and a few local rules. Choose UK (default), US, Australian or Canadian spelling. Tern remembers the choice. A pass returns up to 100 suggestions. Select shorter passages for longer lists. Unbroken tokens of 40 or more characters are skipped. The checker can miss errors or flag deliberate dialogue, so you decide what to change.
 
 ## Choose what helps you write
 
@@ -173,22 +198,22 @@ The shared files live in `Instructions/__craft__/` and personal files in `Instru
 - **Comment** with Shift Command M. Add a private note to a passage. The checkmark resolves it. Use the filter to reopen a resolved note. Jump between the quote in the sidebar and the numbered marker in the margin. A detached note keeps its quote. To reattach, highlight new text and click **Attach to selection**.
 - **Ask Tern** on a saved comment puts the note in the prompt box. Edit the instruction and press Command Return to send it. Comments are never included automatically. The model uses the selected passage with nearby context, your chosen voice and the draft reference. Tern checks byte limits before inference. Shorten long passages or instructions when asked.
 - **Review changes** shows original and current text. Generated writing is immediately editable. Continue typing, comment or refine again. Tern autosaves the working copy and the original text and comments. The comparison for long drafts may group several edits into a single block. **Keep changes** closes the review. **Restore original** restores all text and comments from its start. The title, voice, brief and reference stay as set. To undo just the last change, use Command Z. Shift Command Z redoes it. Session history is bounded and clears at exit. Open reviews survive restart.
-- **Focus mode** hides both panels (Shift Command F). Export with Shift Command S. The plain text file contains the current body including any pending edits, without title, comments, notes or markup.
+- **Focus mode** hides both panels (Shift Command F). Use **Save** or **Save As** in the toolbar or the File menu. [See file formats and proofreading](#proofread-and-save).
 
 ## Use the Mac app
 
-1. Download **Tern-2.6-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
+1. Download **Tern-2.7-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
 2. Expand the ZIP and move Tern.app to Applications. This personal build is ad hoc signed and has no Apple notarization. If macOS blocks an unverified developer, first check that the file is the expected download. Use Apple's instructions for opening a trusted app under System Settings → Privacy & Security. Leave system security features enabled. A managed Mac may require an administrator. A warning about damage or malware is different. Stop and check the download in that case.
 3. Create a project or continue one. Set up a model under Settings when you want generation. Confirm the results on your own writing. A smaller model can miss a request for length, perspective or tone. The 4B model is recommended on a 16 GB Mac.
 
 ## What stays on the computer
 
-- Tern stores extracted text and working data in a private, plain text JSON file in its Application Support folder. The exact folder appears in Settings. It saves snapshots by writing a temporary file before renaming it. Use FileVault and review backup settings for sensitive work.
+- Tern stores extracted text and working data in plain text under Application Support. The separate draft-files.json stores file locations and change detection information for saved drafts. The exact folder appears in Settings. It saves snapshots by writing a temporary file before renaming it. Use FileVault and review backup settings for sensitive work.
 - An excerpt search ranks passages locally. In regular writing, up to three passages and approved Markdown instructions are passed to Qwen. The dedicated setup test uses the working copy only for your requested preview. Training is a separate, optional action. Tern has no account requirement, cloud inference or built-in sync.
 - Voice notes describe measurable features including sentence rhythm, point of view and punctuation. Tern samples sections of long works for these notes. Split long editing requests into passages. The model can generate up to 1,000 tokens per writing suggestion and 360 tokens per setup preview.
 - TXT, MD, Markdown, DOCX and text PDF are supported. The importer does not read Pages files, old binary DOC files, scans, source annotations or document layout. Export from Pages as Word or plain text. Maximums are 30 files per import, 20 MiB and 400,000 characters per document, 250 PDF pages, and 8 million total characters across samples, training collections, project files and drafts with some space reserved for drafting.
 - The original writing model runs through llama.cpp on a private Unix socket, with one active request and no TCP listener. The app denies renderer network requests. There is no remote inference or fallback. The optional model download and separate training installer use HTTPS during setup. Cloud-backed folders and system backups operate separately from Tern. Choose on-disk files and a local export folder when using it offline.
-- **Settings → Erase local writing** clears saved adapters, projects, attached copies, drafts, comments, review history, notes, managed instruction files, proposals, version history and the V1 and V2 upgrade snapshots. The model, original source files, other backups, prior exports and previously stored disk blocks remain. Close the app before manually backing up or removing its data directory.
+- **Settings → Erase local writing** clears saved file locations, adapters, projects, attached copies, drafts, comments, review history, notes, managed instruction files, proposals, version history and the V1 and V2 upgrade snapshots. The model, original source files, other backups, prior exports and previously stored disk blocks remain. Close the app before manually backing up or removing its data directory.
 - Versions share a local library. If switching versions, back up your work before replacing the app.
 
 ## Build from source
@@ -222,6 +247,8 @@ For local development use an Electron 45.8.2 executable. With Electron available
 
 ```sh
 node --test --test-isolation=none test/*.test.cjs
+electron scripts/draft-tools-test.cjs
+electron scripts/pdf-desktop-test.cjs
 electron scripts/project-desktop-test.cjs
 electron scripts/training-desktop-test.cjs
 node scripts/layers-test.cjs /path/to/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
@@ -236,13 +263,16 @@ electron scripts/instruction-test.cjs /path/to/Qwen3-4B-Instruct-2507-Q4_K_M.ggu
 
 The layer desktop test checks the craft-only start, per-draft controls, approval, persistence and review. For a UI-only run set TERN_UI_ONLY=1. Model output varies, including on the fixed sentence probe. The desktop test creates a separate test-run directory and stubs the native file chooser paths. The parser, storage, renderer and writing engine are real. Set TERN_TEST_FILE=1 to test copying the model instead of linking a fixture. The test can leave a model copy in the test directory. It does not modify the ordinary user library.
 
-The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 2.6 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
+The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 2.7 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
 
 ## Diagram credits
 
 The original architecture illustration uses the [Itim](https://github.com/google/fonts/tree/main/ofl/itim) typeface under the [SIL Open Font License](docs/Itim-OFL.txt) and [Lucide](notices/lucide-LICENSE.txt) icons. Regeneration instructions are in the diagram source.
 
 ## Project map
+
+- ui/draft-tools.js handles checking a selection or draft and saving files. lib/proofread.cjs starts a dedicated local worker in lib/proofreader.mjs on demand. The worker releases its dictionary after 45 seconds of inactivity.
+- lib/draft-files.cjs remembers native file choices and checks for external changes before replacement. lib/document-formats.cjs builds the four formats and lib/print.html provides the PDF layout in an isolated printing view.
 
 - ui/projects.js manages startup, projects, drafts, file copies and reference selection. ui/project-state.js migrates older libraries. lib/store.cjs validates project ownership and saves snapshots.
 - ui/workspaces.js manages model installation and selection. ui/training.js manages collections, example approval, blind comparison and saved versions.

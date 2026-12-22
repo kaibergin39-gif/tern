@@ -128,7 +128,7 @@ function save() {
   dirty = !!error;
   $('#saveError').hidden = !error;
   $('#saveError').textContent = error ? 'Changes unsaved. ' + error : '';
-  if ($('#saveStatus')) $('#saveStatus').textContent = error ? 'Unsaved' : 'Saved on this Mac';
+  if ($('#saveStatus')) $('#saveStatus').textContent = error ? 'Unsaved' : 'Saved in Tern';
   return !error;
 }
 function changed(now = true) {
@@ -142,7 +142,7 @@ function changed(now = true) {
   }
 }
 window.addEventListener('beforeunload', (event) => {
-  if (!flushFile() || !save() || ed.composing?.body.trim()) {
+  if (!flushFile() || !save() || ed.composing?.body.trim() || draftTools.saving()) {
     event.preventDefault();
     event.returnValue = false;
   }
@@ -173,7 +173,10 @@ function fail(error) {
   );
 }
 function close() {
-  if (dlg.open) dlg.close();
+  if (dlg.open) {
+    draftTools.dismiss();
+    dlg.close();
+  }
   dlg.className = '';
   dlg.replaceChildren();
 }
@@ -253,7 +256,7 @@ function welcome() {
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 2.6</span><span>' +
+    '<span class="demo"><i></i> Tern 2.7</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -630,7 +633,7 @@ function settings() {
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 2.6 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    'Tern 2.7 · ' + device.chip + ' · ' + device.memory + ' GB memory',
     modelCard() +
       '<div class="paper setlist">' +
       row(
@@ -894,6 +897,7 @@ async function act(key) {
   if (busy && a !== 'stop' && a !== 'pauseReading') return;
   if (page === 'editor' && d && !dlg.open && !canLeaveComment(a)) return;
   if (page === 'instructions' && !['close', 'mdAbandon', 'mdCopyLocal'].includes(a) && !flushFile()) return;
+  if (page === 'editor' && d && Object.hasOwn(draftTools.actions, a)) return draftTools.actions[a](k);
   if (a.startsWith('pj-')) return projects.act(a, k);
   if (a === 'configureModels') return openModels();
   if (page === 'models' && Object.hasOwn(modelActions, a)) return modelActions[a](k);
@@ -1213,10 +1217,6 @@ async function act(key) {
       return;
     case 'sources':
       return showRequest();
-    case 'export':
-      if (d && (await api.export({ title: d.title, text: d.text })))
-        say('Exported the current text without comments.');
-      return;
     case 'welcome':
     case 'compare':
     case 'editor':
@@ -1283,6 +1283,7 @@ document.addEventListener('input', (e) => {
 });
 api.onStatus((event) => {
   if (event.type === 'training') return voiceTraining.progress(event);
+  if (event.menu === 'saveDraft' && page === 'instructions' && !dlg.open) return flushFile();
   if (event.menu === 'undo' || event.menu === 'redo') return menuHistory(event.menu);
   if (event.menu) {
     if (page === 'editor' && !dlg.open && !busy) dispatch(event.menu);

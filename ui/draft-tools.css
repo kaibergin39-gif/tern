@@ -1,0 +1,313 @@
+.editTools .checkDraft {
+  gap: 7px;
+  padding-inline: 9px;
+}
+.savePair {
+  display: inline-flex;
+  margin-left: 6px;
+  align-items: stretch;
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #05292515;
+}
+.editTools .savePair .primary {
+  margin: 0;
+  min-height: 36px;
+  box-shadow: none;
+  padding: 8px 12px;
+  border-radius: 9px 0 0 9px;
+  gap: 7px;
+}
+.editTools .savePair .primary + .primary {
+  border-radius: 0 9px 9px 0;
+  border-left: 1px solid #ffffff47;
+  padding-inline: 7px;
+}
+.savePair .fileChanged {
+  position: relative;
+}
+.savePair .fileChanged::after {
+  content: '';
+  position: absolute;
+  height: 7px;
+  width: 7px;
+  background: #ffce89;
+  border: 2px solid var(--pine);
+  border-radius: 50%;
+  left: 21px;
+  top: 6px;
+}
+dialog.documentDialog,
+dialog.proofDialog {
+  width: min(94vw, 548px);
+  padding: 24px 28px;
+}
+dialog.documentDialog button[hidden] {
+  display: none;
+}
+.toolIntro,
+.fileConflict,
+.toolNote,
+.fileName {
+  margin-top: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.toolIntro strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.toolNote,
+.fileName,
+.toolActions small,
+.spaceHint,
+.checkFooter,
+.checkCount {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fileName {
+  font-weight: 650;
+}
+.fileConflict {
+  border-radius: 10px;
+  padding: 11px 15px;
+  background: #fff0dc;
+  color: #793f22;
+}
+.formatList {
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 13px;
+  margin-block: 18px;
+  background: white;
+}
+.formatChoice {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr) auto 18px;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 0;
+}
+.formatChoice:hover,
+.formatChoice:focus-visible {
+  background: #f1f6f1;
+  outline-offset: -3px;
+}
+.formatChoice + .formatChoice {
+  border-top: 1px solid var(--line);
+}
+.formatChoice b {
+  font-weight: 660;
+}
+.formatChoice small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 420;
+}
+.formatChoice em {
+  font-style: normal;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 13px;
+}
+.formatChoice > svg {
+  color: var(--muted);
+}
+.formatIcon {
+  display: grid;
+  place-items: center;
+  height: 39px;
+  border-radius: 10px;
+  background: #e9f1fb;
+  color: #325f91;
+}
+.formatChoice:nth-child(2) .formatIcon {
+  background: var(--tint);
+  color: var(--pine);
+}
+.formatChoice:nth-child(3) .formatIcon {
+  background: #efefe9;
+  color: #526462;
+}
+.formatChoice:nth-child(4) .formatIcon {
+  background: #fbeee7;
+  color: #a34127;
+}
+.toolWait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+  color: var(--muted);
+}
+.checkScope,
+.checkCount,
+.toolActions,
+.checkFooter,
+.checkFooter span,
+.fixLine,
+.fixLine > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.checkCount,
+.checkScope,
+.checkFooter {
+  justify-content: space-between;
+}
+.checkScope {
+  margin: 10px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.checkScope select {
+  font-size: 13px;
+  font-weight: 550;
+  width: auto;
+  color: var(--pine);
+  padding: 7px 10px;
+  appearance: auto;
+}
+.checkCount b {
+  color: var(--pine);
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  font-size: 11.5px;
+}
+.checkContext {
+  font: 450 21px/1.53 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 21px 19px 17px;
+  border-radius: 12px;
+  max-height: 24vh;
+  overflow: auto;
+  margin: 9px 0 15px;
+}
+.checkContext mark {
+  color: #6c3016;
+  background: #ffdfbe;
+  text-decoration: underline #ba5b31;
+  text-underline-offset: 4px;
+  border-radius: 3px;
+}
+.checkReason {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.fixLine {
+  margin-top: 13px;
+  overflow-wrap: anywhere;
+}
+.fixLine s {
+  color: var(--rust);
+  max-width: 32%;
+}
+.fixLine > svg {
+  color: #73847d;
+}
+.fixLine > div {
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.replacement {
+  font-size: 15px;
+  white-space: pre-wrap;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 8px 13px;
+  max-width: 100%;
+}
+.replacement[aria-pressed='true'] {
+  background: #e3f2e7;
+  border-color: #509177;
+  color: #154e40;
+}
+.spaceHint {
+  display: block;
+  margin-top: 6px;
+}
+.toolActions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+.toolActions small {
+  margin-right: auto;
+}
+.checkFooter {
+  border-top: 1px solid var(--line);
+  margin-top: 19px;
+  padding-top: 14px;
+}
+.checkFooter span {
+  gap: 6px;
+}
+.checkFooter .link {
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.checkDone {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--pine);
+  background: var(--tint);
+  border-radius: 12px;
+}
+.checkDone h3 {
+  margin-top: 6px;
+  font: 570 24px/1.35 var(--serif);
+}
+.checkDone p {
+  font-size: 14px;
+  margin: 6px auto 0;
+  color: var(--muted);
+  max-width: 340px;
+}
+@media (max-width: 1210px) {
+  .editTools .checkDraft {
+    padding-inline: 6px;
+  }
+  .editTools .saveState {
+    display: none;
+  }
+  .editTools .savePair .primary:first-child {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .editTools .checkDraft span {
+    display: none;
+  }
+  .editTools .checkDraft {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 690px) {
+  dialog.proofDialog,
+  dialog.documentDialog {
+    padding: 16px 21px;
+  }
+  .checkScope,
+  .checkContext {
+    margin-bottom: 10px;
+  }
+  .checkContext {
+    padding: 14px 16px 10px;
+  }
+  .toolActions {
+    margin-top: 14px;
+  }
+  .checkFooter {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
