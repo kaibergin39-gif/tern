@@ -96,6 +96,8 @@ async function test(win) {
     if (!image.isEmpty()) fs.writeFileSync(path.join(folder, name + '.png'), image.toPNG());
   };
   await until('V1 draft', async () => (await editor()) === original);
+  await click('pj-open:' + read().project);
+  assert.equal(draft().projectId, read().project);
   await select(prefix.length, prefix.length + passage.length);
   await click('comment');
   await js("document.getElementById('commentBody').focus()");
@@ -145,6 +147,7 @@ async function test(win) {
   const loaded = once(web, 'did-finish-load');
   web.reload();
   await loaded;
+  await click('pj-open:' + read().project);
   await until('working copy restored', async () => (await editor()) === working);
   await click('accept');
   await until('review closed', () => !draft().review);

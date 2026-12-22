@@ -96,6 +96,7 @@ async function test(win) {
   }
   await wait(650);
   console.log('Initial', await status());
+  await click('close');
   await shot('welcome');
   await click('demo');
   await shot('model');
@@ -136,7 +137,9 @@ async function test(win) {
     const ready = require('node:events').once(web, 'did-finish-load');
     web.reload();
     await ready;
-    await wait(400);
+    const project = stateOnDisk().project;
+    if (project) await click('pj-open:' + project);
+    else await click('close', 'resumeSetup');
   };
   await reload();
   assert.equal(voice().setup.approved, true);
@@ -164,7 +167,7 @@ async function test(win) {
   await shot('writer');
   await reload();
   assert.equal(await js('model.id'), 'qwen4');
-  await click('resumeSetup', 'afterSetup');
+  await click('voices', 'resumeSetup', 'afterSetup');
   assert.equal(await js('work().samples.length'), 3);
   assert.equal(markdown('style'), revision);
   console.log(

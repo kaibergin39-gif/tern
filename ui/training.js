@@ -37,10 +37,16 @@ const voiceTraining = (() => {
   const call = (op, args = {}, voiceId = s.id) => api.training({ op, voiceId, ...args });
   const visible = (pane) => page === 'training' && pane === s && pane.id === v().id;
   function setStatus(id, status) {
-    device.trained ||= {};
-    const version = status.versions.find((x) => x.id === status.active && !x.stale);
-    if (version) device.trained[id] = { id: version.id, name: version.name, modelId: version.modelId };
-    else delete device.trained[id];
+    device.versions = [
+      ...device.versions.filter((x) => x.voiceId !== id),
+      ...status.versions.map(({ id: versionId, name, modelId, stale }) => ({
+        voiceId: id,
+        id: versionId,
+        name,
+        modelId,
+        stale,
+      })),
+    ];
   }
   async function refresh(pane) {
     const status = await call('status', {}, pane.id);
@@ -55,15 +61,15 @@ const voiceTraining = (() => {
     if (id === undefined) {
       panes.clear();
       s = null;
-      device.trained = {};
+      device.versions = [];
     } else {
       panes.delete(id);
       if (s?.id === id) s = null;
-      if (device.trained) delete device.trained[id];
+      device.versions = device.versions.filter((x) => x.voiceId !== id);
     }
   }
   async function sourcesChanged(id) {
-    const trained = device.trained?.[id];
+    const trained = device.versions.some((x) => x.voiceId === id);
     const trial = panes.get(id)?.trial;
     forget(id);
     if (trial) await call('discard', { trial: trial.trial }, id).catch(() => {});
@@ -77,12 +83,18 @@ const voiceTraining = (() => {
   }
   async function open(id, screen = 'home') {
     if (!save()) return;
-    if (!id && page === 'editor') id = doc()?.voice;
-    if (id && byId(db.voices, id) && id !== db.voice) {
-      db.voice = id;
+    const sources = db.voices.filter((x) => !x.unconfigured);
+    const voiceId = (
+      byId(sources, id) ||
+      byId(sources, db.trainingSource) ||
+      sources[0] ||
+      byId(db.voices, db.voice)
+    ).id;
+    if (db.trainingSource !== voiceId) {
+      db.trainingSource = voiceId;
       changed();
     }
-    const voiceId = v().id;
+
     const pane = panes.get(voiceId) || fresh(voiceId);
     s = pane;
     panes.set(voiceId, pane);
@@ -111,28 +123,75 @@ const voiceTraining = (() => {
     window.scrollTo(0, 0);
     $('.ft-page h1')?.focus({ preventScroll: true });
   }
-  const versionSwitch = (key, label, on) =>
-    btn(
-      key,
-      '<i></i>',
-      '',
-      'layerSwitch',
-      'role="switch" aria-checked="' +
-        on +
-        '" aria-label="' +
-        esc(label) +
-        '" title="' +
-        esc(label) +
-        ' for all drafts with this voice"',
+  function collectionPicker() {
+    const choices = db.voices.filter((x) => !x.unconfigured);
+    return (
+      '<div class="ftCollection"><label>Training source<select id="trainingSource">' +
+      choices
+        .map(
+          (x) =>
+            '<option value="' +
+            x.id +
+            '" ' +
+            (x === v() ? 'selected' : '') +
+            '>' +
+            esc(x.name) +
+            (x.trainingOnly ? '' : ' · Voice samples') +
+            '</option>',
+        )
+        .join('') +
+      '</select></label>' +
+      btn('ft-create', 'New collection', 'Plus', 'outline small') +
+      (v().trainingOnly ? btn('ft-files', 'Documents', 'Files', 'outline small') : '') +
+      '<small>' +
+      (v().trainingOnly
+        ? 'These files are only used for training and evaluation.'
+        : 'Using enabled samples from this instruction set. Create a separate collection to use different documents.') +
+      '</small></div>'
     );
-  function editorControl(id) {
-    const version = device.trained?.[id];
-    const label = version ? esc(version.name) + ' · Tuned' : 'Fine-tune this voice';
-    return `<div class="ft-editor">
-      ${btn((version ? 'ft-versions:' : 'training:') + id, '<span>' + label + '</span>' + ico('ChevronRight', 13), '', 'ft-editor-link', 'title="' + esc(version ? modelName(version.modelId) + ' · ' + version.name : 'Open fine-tuning') + '"')}
-      ${version ? versionSwitch('ft-off:' + id, 'Use trained voice', true) : ''}
-    </div>`;
   }
+  function newCollection() {
+    modal(
+      'New training collection',
+      muted('Keep training documents separate from your projects and writing instructions.') +
+        '<label>Collection name<input id="ft-collection" maxlength="60" placeholder="Short fiction"></label>' +
+        cancel(btn('ft-created', 'Create collection', 'Check', 'primary')),
+    );
+    $('#ft-collection').focus();
+  }
+  function createCollection() {
+    const el = $('#ft-collection');
+    const name = el.value.trim();
+    if (!name || db.voices.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
+      el.setCustomValidity('Choose a unique collection name.');
+      return el.reportValidity();
+    }
+    const source = {
+      id: uid(),
+      name,
+      modelId: defaultModel(),
+      trainingOnly: true,
+      examples: false,
+      notes: [],
+      samples: [],
+    };
+    db.voices.push(source);
+    db.trainingSource = source.id;
+    changed();
+    go('trainingFiles');
+  }
+  function deleteCollection() {
+    const id = v().id;
+    if (!v().trainingOnly) return;
+    if (db.drafts.some((x) => x.adapterVoiceId === id))
+      return say('Choose another model on the drafts using this collection first.');
+    forget(id);
+    db.voices = db.voices.filter((x) => x.id !== id);
+    delete db.trainingSource;
+    changed();
+    return open();
+  }
+
   const link = (key, t, icon = '', disabled = false) =>
     btn('ft-' + key, t, icon, 'quiet small', disabled ? 'disabled' : '');
   const next = (key, t, disabled = false) => primary('ft-' + key, t, disabled);
@@ -172,31 +231,35 @@ const voiceTraining = (() => {
   function heading(n, t, desc) {
     return steps(n) + title(t) + `<p class="ft-intro">${desc}</p>`;
   }
+  function trainingSteps() {
+    return `<section><h2>How it works</h2>
+      ${item('BookOpenText', 'Choose what to teach', 'Pick finished work. Review the passages Tern will learn from.')}
+      ${item('Laptop', 'Train on your Mac', 'Save a version you can select in Write. Your original model and instructions stay intact.', '', 'ft-blue')}
+      ${item('Eye', 'Compare the writing', 'Read two versions of each scene without labels. Decide which sounds more like you.', '', 'ft-orange')}
+      </section>`;
+  }
   function home() {
-    const current = device.trained?.[s.id],
-      versionCount = s.status.versions.length;
+    const versionCount = s.status.versions.length;
+
     const needsPack = s.status.supported && !s.status.models.some((m) => m.ready);
     return `<div class="ft-hero">
       <div class="tag">${ico('Feather', 16)} ${esc(v().name)}</div>
-      ${title('Fine-tune your voice')}
+      ${title('Train a writing model')}
       <p>Teach Tern the rhythms of your prose with passages you choose. Compare samples before you decide to use it.</p>
       ${s.trial ? next('resume', s.reveal ? 'Review results' : 'Compare writing') : needsPack ? next('install', 'Prepare training pack') : s.approved ? next('plan', 'Continue setup') : next('writing', 'Choose writing')}
     </div>
     ${needsPack ? hint('<b>Set up before choosing passages.</b> Quit Tern and open Prepare Training.command from your download. Quitting clears unsaved training selections and trial results. ' + link('writing', 'Preview writing choices', 'BookOpen')) : ''}
     <div class="ft-home">
-      <section><h2>How it works</h2>
-      ${item('BookOpenText', 'Choose what to teach', 'Pick finished work. Review the passages Tern will learn from.')}
-      ${item('Laptop', 'Train on your Mac', 'Create a small add-on for this voice. Your original model and instructions stay intact.', '', 'ft-blue')}
-      ${item('Eye', 'Compare the writing', 'Read two versions of each scene without labels. Decide which sounds more like you.', '', 'ft-orange')}
-      </section>
+      ${trainingSteps()}
       <section class="ft-panel ft-pad">
-      <div class="hrow"><span class="tag">Current voice</span>${ico('Feather')}</div>
+      <div class="hrow"><span class="tag">Training source</span>${ico('Feather')}</div>
       <h2>${esc(v().name)}</h2>
-      <small>${current ? esc(current.name) : 'Your usual writing setup'}</small>
+<small>${v().trainingOnly ? 'Training collection' : 'Voice samples'}</small>
       <hr>
       ${data('Library', active().length + ' enabled pieces')}
-      ${data('Fine-tuning', current ? pill('On') : pill('Off', 'ft-grey'))}
-      ${data('Model', current ? modelName(current.modelId) : modelName(v().modelId || 'qwen4'))}
+${data('Saved versions', versionCount)}
+${data('Comparison model', modelName(v().modelId || 'qwen4'))}
+
       <hr>
       ${versionCount ? link('manage', 'Trained versions (' + versionCount + ')', 'History') : link('why', 'When should I fine-tune?', 'CircleHelp')}
       </section>
@@ -294,7 +357,7 @@ const voiceTraining = (() => {
         : ''
     }
     <div class="hrow ft-wrap ft-mini"><small>Only enabled, readable pieces from ${esc(v().name)} appear here.</small>
-      ${btn('library', 'Add writing in Library', 'Plus', 'outline small')}</div>
+      ${btn(v().trainingOnly ? 'ft-files' : 'ft-samples', v().trainingOnly ? 'Manage documents' : 'Manage voice samples', 'Files', 'outline small')}</div>
     ${reason ? hint(esc(reason), true) : hint('Keep related drafts together. Leave out work by others. You can exclude quotations and private details on the next screen.')}
     ${footer('home', next('examples', 'Review examples', !!reason), reason ? '' : trainPairs().length + ' candidate passages')}`
     );
@@ -447,7 +510,7 @@ const voiceTraining = (() => {
       ${item('BookOpenText', 'Learn from your examples', 'Update a separate add-on. Keep the original model and instructions.')}
       ${item('Eye', 'Prepare three comparisons', 'Write each scene with the add-on switched off and on.', '', 'ft-blue')}
       </div>
-      ${hint(r.paused ? 'Keep this session open. Resume when you’re ready, or stop to discard the unfinished version.' : 'Keep Tern open. The new version stays off until you review the samples and activate it.')}
+      ${hint(r.paused ? 'Keep this session open. Resume when you’re ready, or stop to discard the unfinished version.' : 'Keep Tern open. After review, save the version and choose it in Write.')}
       <div class="ft-foot">${link('stop', 'Stop', 'Square', r.stopping)}
       <span class="ft-grow"></span>
       ${btn('ft-pause', r.paused ? 'Resume' : 'Pause', r.paused ? 'Play' : 'Pause', 'outline small', r.pausable && !r.stopping && !r.wait ? '' : 'disabled')}</div>
@@ -540,20 +603,20 @@ const voiceTraining = (() => {
             missed || tuned <= base,
           )
     }
-    <div class="ft-foot">${s.trial.overlap ? '' : link('everyday', 'Compare with current', 'Eye')}${link('retry', 'Refine', 'RotateCcw')}<span class="ft-grow"></span>
+    <div class="ft-foot">${s.trial.overlap ? '' : link('everyday', 'Compare with base setup', 'Eye')}${link('retry', 'Refine', 'RotateCcw')}<span class="ft-grow"></span>
       ${btn('ft-keep', 'Keep current', '', 'outline') + next('name', 'Save version', !!s.trial.overlap)}
     </div>`;
   }
   function everyday() {
     const running = !!s.run;
-    const active = device.trained?.[s.id];
-    const current = active?.modelId || v().modelId || 'qwen4';
-    const name = active ? esc(active.name) : 'Original';
+    const current = v().modelId || 'qwen4',
+      name = 'Base model';
+
     const sample = (label, t) => `<section class="ft-panel ft-pad">
       <span class="tag">${label}</span>${textBox(t)}</section>`;
     return (
-      title('Compare with your current setup') +
-      `<p class="ft-intro">Both versions use the usual instructions, enabled examples and editorial review. The underlying model can also change. This comparison doesn’t affect the blind vote.</p>
+      title('Compare with the base setup') +
+      `<p class="ft-intro">${v().trainingOnly ? 'Both versions use shared craft and editorial review.' : 'Both versions use the source’s instructions, enabled examples and editorial review.'} The underlying model can also change. This comparison doesn’t affect the blind vote.</p>
       <div class="ft-task"><b class="tag">The brief</b><p>${esc(s.prompt)}</p></div>` +
       (running
         ? `<div class="ft-panel ft-pad"><div class="working"><i></i><span id="stage" role="status">${s.run.stopping ? 'Stopping…' : 'Writing both versions locally…'}</span></div></div>
@@ -592,19 +655,19 @@ const voiceTraining = (() => {
     }
   }
   function manage() {
-    const { versions, active } = s.status;
+    const { versions } = s.status;
     return `<span class="tag">${esc(v().name)}</span>
     ${title('Trained versions')}
-    <p class="ft-intro">Choose one version at a time. Switch it off to return to your original model and instructions.</p>
+    <p class="ft-intro">In Write, choose a saved version under Writing model. Each draft can use different instructions.</p>
     <div class="ft-panel ft-list">
-    ${item('BookOpen', 'Instructions only', modelName(v().modelId || 'qwen4') + ' · Your usual writing model', !active ? pill('In use') : btn('ft-use', 'Use original', '', 'outline small'))}
+
     ${versions
       .map((x, i) =>
         item(
           'Feather',
           x.name,
           modelName(x.modelId) + ' · ' + x.count + ' examples · ' + x.wins + ' of 3 preferred',
-          `<div class="flex">${x.stale ? pill('Source changed', 'ft-orange') : versionSwitch('ft-use:' + i, 'Use ' + x.name, x.id === active)}${ib('ft-version:' + i, 'Manage ' + x.name, 'MoreHorizontal')}</div>`,
+          `<div class="flex">${x.stale ? pill('Source changed', 'ft-orange') : pill('Saved')}${ib('ft-version:' + i, 'Manage ' + x.name, 'MoreHorizontal')}</div>`,
           'ft-blue',
         ),
       )
@@ -620,17 +683,31 @@ const voiceTraining = (() => {
   const views = { home, writing, examples, plan, running, compare, results, everyday, manage };
   function view() {
     const intro = v().unconfigured
-      ? title('Set up a personal voice') +
-        '<p class="ft-intro">Choose a writing model and save this voice first. Then return here to choose writing and fine-tune a version.</p>' +
-        primary('resumeSetup', v().setup ? 'Resume voice setup' : 'Set up this voice') +
-        btn('voices', 'Choose another voice', 'Feather', 'quiet')
+      ? `<div class="ft-hero">
+          <div class="tag">${ico('Layers3', 16)} Optional</div>
+          ${title('Train a writing model')}
+          <p>Start a collection of finished writing. Its documents stay separate from your projects and saved instructions.</p>
+          ${primary('ft-create', 'New training collection')}
+        </div>
+        <div class="ft-home">
+          ${trainingSteps()}
+          <section class="ft-panel ft-pad">
+            <div class="tag">${ico('Laptop', 16)} Before you start</div>
+            <h2>What you’ll need</h2>
+            <p>Choose at least two pieces you wrote. Set one aside to check the results.</p>
+            <hr>
+            <small>Training requires Apple silicon, macOS 14 or later and 16 GB of memory. Use Prepare Training.command from your download to install a training pack.</small>
+          </section>
+        </div>`
       : s?.error
         ? hint(esc(s.error), true) + btn('training', 'Try again', 'RefreshCw', 'outline small')
         : busyLabel;
     return space(
       'Fine-tuning',
-      `<div class="ft-page ft-stage-${s.screen}">${s.status ? views[s.screen]() : intro}</div>`,
-      `<span class="ft-voice">${ico('Feather', 15)} ${esc(v().name)}</span>` +
+      `<div class="ft-page ft-stage-${s.screen}">${s.status && ['home', 'manage'].includes(s.screen) ? collectionPicker() : ''}${s.status ? views[s.screen]() : intro}</div>`,
+      (s.status && !['home', 'manage'].includes(s.screen)
+        ? `<span class="ft-voice">${ico('Feather', 15)} ${esc(v().name)}</span>`
+        : '') +
         (s.status && s.screen !== 'manage' && !s.run
           ? btn('ft-manage', 'Versions', 'History', 'outline small')
           : ''),
@@ -743,9 +820,9 @@ const voiceTraining = (() => {
         );
       case 'ft-everyday':
         modal(
-          'Compare with current',
+          'Compare with base setup',
           muted(
-            'Give your current setup and the tuned candidate the same task. This extra scene uses the full writing process, including editorial review.',
+            'Give the original model and tuned candidate the same task. This extra scene uses the full writing process, including editorial review.',
           ) +
             `<label>New brief<textarea id="ft-everyday" maxlength="400" rows="4" dir="auto">${esc(s.prompt)}</textarea></label>` +
             cancel(next('compare-now', 'Generate both')),
@@ -797,13 +874,9 @@ const voiceTraining = (() => {
           ) +
             `<label>Version name<input id="ft-name" maxlength="40" value="Version ${s.status.versions.length + 1}"></label>` +
             muted(
-              'Using this version switches ' +
-                esc(v().name) +
-                ' to ' +
-                modelName(s.modelId) +
-                ' on MLX across drafts. Switch it off in Versions to restore your usual model.',
+              'Select this version in Write under Writing model. Saving leaves all drafts and instruction settings unchanged.',
             ) +
-            `<div class="ft-foot">${btn('ft-save', 'Save for later', '', 'outline')}<span class="ft-grow"></span>${next('activate', 'Save & use')}</div>`,
+            cancel(btn('ft-save', 'Save version', 'Check', 'primary')),
         );
         return $('#ft-name').select();
       case 'ft-keep':
@@ -833,6 +906,15 @@ const voiceTraining = (() => {
               ' examples · ' +
               new Date(x.created).toLocaleDateString(),
           ) +
+            tag('Used in') +
+            muted(
+              esc(
+                db.drafts
+                  .filter((d) => d.adapterId === x.id && d.adapterVoiceId === s.id)
+                  .map((d) => byId(db.projects, d.projectId).name + ' / ' + (d.title || 'Untitled'))
+                  .join(', ') || 'No drafts',
+              ),
+            ) +
             tag('Learned from') +
             x.sources.map((t) => `<p class="ft-source">${ico('FileText', 15)} ${esc(t)}</p>`).join('') +
             muted(
@@ -947,17 +1029,27 @@ const voiceTraining = (() => {
       n = Number(arg);
     if (key === 'training' || key === 'ft-versions')
       return open(arg, key === 'ft-versions' ? 'manage' : 'home');
-    if (key === 'ft-off') {
-      const id = arg;
-      if (!id || doc()?.voice !== id) return;
-      await call('use', { id: null }, id);
-      delete device.trained[id];
-      if (page === 'editor' && doc()?.voice === id) {
-        render();
-        say('Usual model restored for this voice.');
-      }
-      return;
+    if (key === 'ft-create') return newCollection();
+    if (key === 'ft-created') return createCollection();
+    if (key === 'ft-files' && v().trainingOnly) return go('trainingFiles');
+    if (key === 'ft-samples' && !v().trainingOnly) {
+      db.voice = v().id;
+      changed();
+      return go('library');
     }
+    if (key === 'ft-dropCollection' && v().trainingOnly) {
+      if (db.drafts.some((x) => x.adapterVoiceId === v().id))
+        return say('Choose another model on the drafts using this collection first.');
+      return confirmAction(
+        'Delete training collection?',
+        v().name +
+          ' and all its saved versions and training documents will be removed. Your original files stay untouched.',
+        'ft-dropConfirmed',
+        'Delete collection',
+      );
+    }
+    if (key === 'ft-dropConfirmed') return deleteCollection();
+
     if (!pane || !visible(pane)) return;
     const validPair = () => trainPairs().find((p) => p.id === s.selected);
     switch (key) {
@@ -1057,45 +1149,40 @@ const voiceTraining = (() => {
         }
         return;
       }
-      case 'ft-save':
-      case 'ft-activate': {
+      case 'ft-save': {
         const field = $('#ft-name'),
-          name = field.value.trim(),
-          activate = key === 'ft-activate';
+          name = field.value.trim();
+
         if (!name || s.status.versions.some((x) => x.name.toLowerCase() === name.toLowerCase())) {
           field.setCustomValidity('Enter a unique version name.');
           return field.reportValidity();
         }
-        await call('save', { trial: s.trial.trial, name, activate });
+        await call('save', { trial: s.trial.trial, name, activate: false });
         clearTrial(pane);
         pane.approved = false;
-        if (visible(pane)) show('manage');
         await refresh(pane);
         if (visible(pane)) {
-          if (activate) toEditor();
-          else {
-            show('manage');
-            say('Saved for later. Your active voice hasn’t changed.');
-          }
+          show('manage');
+          say('Version saved. Choose it under Writing model in Write.');
         }
         return;
       }
-      case 'ft-use':
       case 'ft-remove': {
         const selected = s.status.versions[n];
-        const activate = key === 'ft-use' && selected && selected.id !== s.status.active;
-        if (activate) say('Checking the model and trained version…');
-        await call(key === 'ft-use' ? 'use' : 'delete', {
-          id: activate || key === 'ft-remove' ? selected.id : null,
-        });
+        if (db.drafts.some((d) => d.adapterId === selected.id && d.adapterVoiceId === pane.id)) {
+          close();
+          return say('Choose another model on the drafts using this version first.');
+        }
+        await call('delete', { id: selected.id });
         await refresh(pane);
         if (visible(pane)) {
           close();
           redraw();
-          say(key === 'ft-use' ? 'Writing model updated for this voice.' : 'Version removed.');
+          say('Version removed.');
         }
         return;
       }
+
       case 'ft-editor':
         return toEditor();
       default:
@@ -1103,9 +1190,8 @@ const voiceTraining = (() => {
     }
   }
   function toEditor() {
-    if (doc()?.voice === v().id) go('editor');
-    else newDraft('', v().id);
-    openPanel('ask', !!doc().review);
+    go('editor');
+    if (doc()) openPanel('ask', !!doc().review);
   }
   async function act(key, arg) {
     if (busy === 'training') return control(key);
@@ -1123,6 +1209,7 @@ const voiceTraining = (() => {
     if (page !== 'training' || busy) return;
     const t = e.target,
       d = t.dataset;
+    if (t.id === 'trainingSource') return dispatch('training:' + t.value);
     if (d.ftRole !== undefined) {
       s.works[+d.ftRole].role = t.value;
       s.approved = false;
@@ -1140,5 +1227,5 @@ const voiceTraining = (() => {
     $('.ft-steps [data-a="ft-plan"]').disabled = true;
     $('#ft-included').textContent = reason || kept().length + ' of ' + trainPairs().length + ' included';
   });
-  return { act, view, editorControl, forget, sourcesChanged, progress };
+  return { act, view, forget, sourcesChanged, progress };
 })();

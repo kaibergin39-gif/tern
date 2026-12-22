@@ -92,6 +92,7 @@ async function test(win) {
   }
   await wait(650);
   console.log('Initial', await status());
+  await click('close');
   await shot('welcome');
   await click('begin');
   await shot('setup');
@@ -226,7 +227,7 @@ async function test(win) {
   assert.equal('', await js('document.querySelector("#draft").value'));
   await click('options', 'delete', 'confirmDelete', 'export');
   assert.equal(first, fs.readFileSync(path.join(folder, 'out.txt'), 'utf8'));
-  await click('library');
+  await click('voices', 'library');
   await shot('library');
   await click('voices');
   await shot('voices');
@@ -235,6 +236,7 @@ async function test(win) {
   await click('editor');
   web.reload();
   await wait(1100);
+  await click('pj-open:' + stateOnDisk().project);
   await until('document.querySelector("#draft")');
   assert.equal(first, await js('document.querySelector("#draft").value'));
   assert.equal('The spare key', await js('document.querySelector("#title").value'));
@@ -246,7 +248,7 @@ async function test(win) {
   await click('suggest', 'stop');
   await until('!document.querySelector(\'[data-a="stop"]\')');
   assert.equal(first, await js('document.querySelector("#draft").value'));
-  await click('library');
+  await click('voices', 'library');
   await js('document.querySelector("[data-use]").click()');
   await wait(250);
   const state = stateOnDisk();
@@ -267,7 +269,7 @@ async function test(win) {
   await click('settings', 'clear', 'confirmClear');
   await until('document.querySelector(".splash")');
   assert.equal(fs.existsSync(path.join(folder, 'Instructions', oldVoice, 'style.md')), false);
-  await click('demo', 'afterSetup');
+  await click('close', 'demo', 'afterSetup');
   await until('document.querySelectorAll("[data-use]").length===3');
   console.log('PASS import → analyze → preview → compose → undo → export → reopen → cancel');
   await wait(300);

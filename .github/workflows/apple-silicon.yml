@@ -1,7 +1,7 @@
 name: Apple silicon preview
 on:
   push:
-    tags: ['v2.5.0-preview.1']
+    tags: ['v2.6.0-preview.1']
 permissions: {}
 jobs:
   verify-and-publish:
@@ -27,15 +27,15 @@ jobs:
       - name: Assemble, sign and verify the arm64 archive
         run: |
           python3 scripts/engine.py
-          python3 scripts/package.py --output Tern-2.5-Mac.zip
-          git archive --prefix=tern/ --format=zip -o Tern-2.5-Source.zip HEAD
-          sha256sum Tern-2.5-Mac.zip Tern-2.5-Source.zip > Tern-2.5-Checksums.txt
-          sha256sum --check Tern-2.5-Checksums.txt
+          python3 scripts/package.py --output Tern-2.6-Mac.zip
+          git archive --prefix=tern/ --format=zip -o Tern-2.6-Source.zip HEAD
+          sha256sum Tern-2.6-Mac.zip Tern-2.6-Source.zip > Tern-2.6-Checksums.txt
+          sha256sum --check Tern-2.6-Checksums.txt
       - name: Publish preview and matching checksums
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
-            --title "Tern 2.5 · Local voice training for Apple silicon" \
+            --title "Tern 2.6 · Writing projects and independent draft settings" \
             --notes-file docs/preview.md \
-            Tern-2.5-Mac.zip Tern-2.5-Source.zip Tern-2.5-Checksums.txt
+            Tern-2.6-Mac.zip Tern-2.6-Source.zip Tern-2.6-Checksums.txt

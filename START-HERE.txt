@@ -1,41 +1,53 @@
-Tern 2.5 for Apple silicon  •  Experimental local training
+Tern 2.6 for Apple silicon  •  Writing projects
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
-quit Tern and back up the data folder in Settings. Keep the previous app until
-you confirm the new one opens and your model is available. If your GGUF came
-inside the old app, keep it or import the same GGUF from its Contents/Resources.
+find the data folder in Settings, quit Tern and back up the entire folder.
+Keep the previous app until you confirm the new one opens and your model is
+available. If your GGUF came inside the old app, keep it or import the same
+GGUF from its Contents/Resources folder.
 
 1. Move Tern.app to Applications. Use macOS 13.3 or later for writing.
-   This test build has ad hoc signatures. It is not signed with an Apple
-   Developer ID or notarised. macOS may block it. Follow Apple's instructions
-   for opening a trusted app in Privacy & Security. Keep Gatekeeper enabled.
-   Stop if macOS reports damage or malware. Do not remove quarantine attributes.
+   This preview has ad hoc signatures. It lacks Apple Developer ID signing
+   and notarisation. macOS may block it. Follow Apple's instructions for
+   opening a trusted app in Privacy & Security. Keep Gatekeeper enabled.
+   Stop if macOS reports damage or malware. Leave quarantine attributes in place.
 
-2. Open Tern. Import or download a supported GGUF in Set up. Existing models
-   in Tern's local data folder are reusable. Add writing, review the six files
-   and approve a voice. This ZIP contains no model weights or personal data.
+2. Open Tern. Create a project, continue the last draft or choose another
+   project. Upgrading puts older drafts in My writing. In Project files,
+   add drafts and attach documents. Tern copies their text. The originals
+   stay untouched. To give Tern a passage, open the file and choose Use as
+   reference. Saved excerpts stay in the draft even after a file is removed.
 
-3. Optional training requires Apple silicon, macOS 14+, 16 GB or more and
-   extra disk space. Quit Tern. Double-click Prepare Training.command from
-   this download. It opens Terminal. Press 1 then Return for the smaller
-   Qwen3 1.7B model. Press 2 for 4B only if you have enough memory.
-   It verifies and installs a separate MLX model, Python and dependencies.
-   It needs no administrator password. Allow around 5 GB of free space.
-   Setup downloads about 1.1 GB or 2.4 GB. Your writing stays on this Mac.
-   Offline transfer instructions are in the repository README.
+3. Start writing immediately. For AI help use Settings → Manage writing models
+   to import or download a supported GGUF. Tern can reuse installed models.
+   Under Write, choose a Writing model and Saved instructions for each draft.
+   None uses no personal instructions. Writing craft has its own switch.
+   The ZIP contains no model weights or personal data.
 
-4. Reopen Tern and choose Fine-tuning. Use at least two distinct finished
-   pieces. Hold one out, review your examples, check the briefs and plug in.
-   Use only your own work. Training is optional and can take a long time.
+4. Optional instructions. Under Instructions, choose New set. Generate rules
+   from writing samples or edit the six Markdown files by hand. Approve the
+   changes, then select that set in Write. Editing a shared set changes future
+   requests for each draft using it. Existing prose stays as written.
+
+5. Optional fine-tuning requires Apple silicon, macOS 14+, 16 GB of memory
+   and around 5 GB of free space. Quit Tern. Double-click Prepare Training.command
+   from this download. It opens Terminal. Press 1 then Return for Qwen3 1.7B.
+   Press 2 for 4B only if you have enough memory. The helper verifies and
+   installs a separate MLX model, Python and dependencies. It needs no
+   administrator password. Setup downloads about 1.1 GB or 2.4 GB. Offline
+   transfer instructions are in the repository README.
+
+6. Reopen Tern. Under Fine-tuning, create a collection of your own finished
+   pieces or choose samples from an instruction set. Use at least two works.
+   Hold one out, review your examples, check the briefs and plug in.
    Keep the app open. Pausing keeps the model in memory. Quitting discards
    the unfinished run, unsaved selections and unsaved comparison results.
 
-5. Read the anonymous samples and vote. You can compare the candidate with
-   your usual setup before switching. Save for later or save and use. Turn
-   the version off in the editor or manage it in Fine-tuning. Removing a
-   source does not erase what an adapter learned. Delete affected versions
-   and retrain without that work. Protect your Mac and its backups.
+7. Read the anonymous samples and vote. Save a version, then select it under
+   Writing model in Write. Pick a base model to switch back. Removing a source
+   does not erase what an adapter learned. Delete affected versions and retrain
+   without that work. Protect your Mac and its backups.
 
-This build was assembled on Linux. Native macOS launch, the installer,
+This preview was assembled on Linux. Native macOS launch, the installer,
 Gatekeeper, Metal and 16 GB Mac performance need device testing.

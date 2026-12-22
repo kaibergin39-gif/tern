@@ -96,7 +96,7 @@ async function test(win) {
     const image = await web.capturePage();
     if (!image.isEmpty()) fs.writeFileSync(path.join(folder, name + '.png'), image.toPNG());
   };
-  const inspect = () => js("api.sources({ ...promptInput(), action: 'continue' })");
+  const inspect = () => js("save() && api.sources({ ...promptInput(), action: 'continue' })");
   function verifyPrompt(request, approvedText) {
     assert.deepEqual(
       request.messages.map((m) => m.role),
@@ -113,12 +113,14 @@ async function test(win) {
   }
 
   await ready();
+  await click('pj-open:' + draft().projectId);
   const initial = await inspect();
   const migrated = onDisk();
   assert(migrated.includes(oldRule));
   const version = verifyPrompt(initial, migrated);
   console.log('PASS V2 note migrated to style.md and included exactly once');
 
+  await click('voices');
   await click('instructions');
   await click('mdFile:style');
   const revision = migrated.trimEnd() + '\n- ' + newRule;
@@ -138,6 +140,7 @@ async function test(win) {
   console.log('PASS edit staged separately, then approved on disk and in prompt');
 
   await click('mdBack');
+  await click('editor');
   await ready();
   fs.writeFileSync(style, approved.trimEnd() + '\n- ' + externalRule + '\n');
   await js("window.dispatchEvent(new Event('focus'))");
@@ -147,6 +150,7 @@ async function test(win) {
   const loaded = once(web, 'did-finish-load');
   web.reload();
   await loaded;
+  await click('pj-open:' + draft().projectId);
   await ready();
   const reloaded = await inspect();
   verifyPrompt(reloaded, approved);

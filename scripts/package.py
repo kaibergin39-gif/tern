@@ -251,6 +251,9 @@ def verify(app):
                 require(signed.get(path) == seals["cdhash"], f"Nested signature mismatch for {path}")
         if base == root:
             required = ["Resources/app/training/worker.py", "Resources/app/lib/pack.json", "Resources/app/ui/training.js", "Resources/app/main.cjs", "Resources/app/preload.cjs", "Resources/engine/llama-server"]
+            required += ["Resources/app/ui/" + f for f in (
+                "project-state.js", "projects.js", "projects.css", "workspaces.js", "workspaces.css",
+            )]
             required += [f"Frameworks/{p.name}" for p in (base / "Frameworks").iterdir()
                          if p.suffix in (".app", ".framework")]
             if (root / "Resources" / SMALL).exists():
@@ -315,7 +318,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    output = args.output or ROOT.parent / ("Tern-2.5-Offline.zip" if args.model else "Tern-2.5-Mac.zip")
+    output = args.output or ROOT.parent / ("Tern-2.6-Offline.zip" if args.model else "Tern-2.6-Mac.zip")
     with tempfile.TemporaryDirectory(dir=args.cache.resolve()) as tmp:
         app = assemble(Path(tmp), args.cache, args.model, args.small)
         sign(app, args.cache)

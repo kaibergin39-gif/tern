@@ -112,7 +112,7 @@ iconlabels([515,650,791],316,399,91,[('BookOpen','Craft',lime),('Feather','Voice
 arrow('M897 267 H1032',1032,267,0)
 text(967,234,'prompt',31)
 
-# One model, selected by voice. The editor runs at most once.
+# One model, selected per draft. The editor runs at most once.
 circle(1213,278,162,purple,B,4.5)
 number(1094,162,2)
 push('<g transform="translate(1213 213)">')
@@ -164,7 +164,7 @@ icon('FileText',152,660,150,cyan,1.2)
 circle(200,704,46,B,B,0)
 icon('CircleCheck',200,704,93,lime,1.8)
 title(164,798,'Saved draft',310)
-text(164,839,'in your library',32,mint)
+text(164,839,'in your project',32,mint)
 
 # The assigned adapter is applied only by an explicit writer decision.
 box(932,728,461,123,20,'#a9acad',B,3,'12 12')
@@ -177,7 +177,7 @@ chip(423,877,481,'OPTIONAL FINE-TUNING')
 path='M1861 962 V927 Q1861 904 1838 904 H1480 Q1458 904 1458 881 V714 C1486 710 1486 674 1458 668 V503 Q1458 482 1437 482 H1343 Q1323 482 1307 464 L1281 438'
 line(path,B,20)
 arrow(path,1281,438,-132,lime,5)
-text(1659,887,'activate for this voice',31,lime,.55,344)
+text(1659,887,'choose per draft',31,lime,.55,344)
 icon('LibraryBig',163,1042,143,cyan,1.35)
 title(167,1177,'Your writing',316)
 arrow('M257 1080 H409',409,1080,0)
@@ -206,7 +206,7 @@ text(1859,1153,'check copying + vote',33,lime,.4,425)
 
 head = '''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="heading desc" width="2200" height="1280" viewBox="0 0 2200 1280" stroke-linecap="round" stroke-linejoin="round">
 <title id="heading">Tern • The local AI writing harness</title>
-<desc id="desc">The writer's brief, craft rules, personal voice and direction feed Qwen3. An optional second call proposes edits. Tern checks exact spans and limits, then the writer chooses what to save. Approved instruction changes guide future prompts. Separately, reviewed texts train a local MLX adapter. Blind comparison, copying checks and the writer's decision precede activation.</desc>
+<desc id="desc">The writer's brief, craft rules, personal voice and direction feed Qwen3. An optional second call proposes edits. Tern checks exact spans and limits, then the writer chooses what to save. Approved instruction changes guide future prompts. Separately, reviewed texts train a local MLX adapter. Blind comparison, copying checks and the writer's decision precede selection of a saved version for each draft. Project files only enter prompts when the writer adds text.</desc>
 <defs>'''
 defs = ''.join(f'<path id="g{cmap_id[n]}" d="{d}"/>' for n,d in paths.items() if d)
 Path('docs/tern-architecture.svg').write_text(head+defs+'</defs>\n'+'\n'.join(out)+'</svg>\n')

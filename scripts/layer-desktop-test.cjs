@@ -52,11 +52,14 @@ async function test(win) {
     const done = once(web, 'did-finish-load');
     web.reloadIgnoringCache();
     await done;
+    await click('pj-open:' + store().project);
     await until("document.getElementById('draft')");
   }
   win.setContentSize(1280, 810);
-  await click('begin', 'pickModel:' + match.id, 'verify', 'craftOnly');
+  await click('close', 'begin', 'pickModel:' + match.id, 'verify', 'craftOnly');
   assert.equal(draft().voice, '');
+  assert.equal(draft().projectId, store().project);
+  assert.equal(draft().modelId, match.id);
   assert.equal(store().modelId, match.id);
   await input(
     'request',

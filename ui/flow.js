@@ -22,7 +22,7 @@ function startSetup(first) {
   if (!p.setup) {
     p.setup = {
       step: 0,
-      modelId: p.modelId || db.modelId || 'qwen4',
+      modelId: p.modelId || defaultModel(),
       key: 'style',
       approved: false,
       closeRead: true,
@@ -67,7 +67,7 @@ function flowVoice() {
     '<b>' +
     esc(v().name) +
     '</b>' +
-    ib('rename', 'Rename voice', 'Pencil') +
+    ib('rename', v().trainingOnly ? 'Rename collection' : 'Rename instruction set', 'Pencil') +
     '</div>'
   );
 }
@@ -126,7 +126,7 @@ function flow() {
     '<div class="flex">' +
     lock() +
     (db.started
-      ? btn('editor', 'Workspace', 'ArrowLeft', 'flow')
+      ? btn('voices', 'Instructions', 'ArrowLeft', 'flow')
       : btn('privacy', 'Privacy', 'ShieldCheck', 'flow')) +
     '</div></header>' +
     '<div class="wizard journey w' +
@@ -150,7 +150,7 @@ function flow() {
 function chooseModel() {
   const options = device.models
     .map((m) => {
-      const checked = m.id === work().modelId;
+      const checked = m.id === model.id;
       const desc =
         m.id === 'qwen4' ? 'Best for nuance and longer passages.' : 'Lighter on memory for quick drafts.';
       return btn(
@@ -198,8 +198,8 @@ function chooseModel() {
           'primary',
         );
   return {
-    title: 'Choose a writing model',
-    desc: 'Your model runs on this Mac. You can come back and try the other one.',
+    title: 'Choose a model for analysis',
+    desc: 'This model reads your samples and previews the instructions. Each draft has its own model selection.',
     body:
       '<div class="modelOptions" role="group" aria-label="Writing model">' +
       options +
@@ -307,7 +307,14 @@ function reviewVoice() {
       ? ''
       : backBtn('step:2', 'Review instructions') +
         (s.approved
-          ? primary('finishVoice', busy === 'finish' ? 'Saving…' : 'Save instructions & write')
+          ? primary(
+              'finishVoice',
+              busy === 'finish'
+                ? 'Saving…'
+                : s.keep || !db.project
+                  ? 'Save instructions & write'
+                  : 'Save instructions',
+            )
           : '<span class="saveHint">' +
             ico('LockKeyhole', 15) +
             'Approve a sample to save instructions</span>'),
@@ -472,6 +479,11 @@ async function finishVoice() {
     md.cache.set(id, finished.published);
     md.update.set(id, 'Setup saved');
     busy = '';
+    if (db.project && !s.keep) {
+      go('voices');
+      say('Instructions saved. Select this set in Write.');
+      return;
+    }
     newDraft(
       s.keep ? s.result.text : '',
       id,

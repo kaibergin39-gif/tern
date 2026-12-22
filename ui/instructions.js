@@ -80,6 +80,11 @@ function modifyFile(id, file, op, options = {}) {
   md.hidden.delete(id);
   if (op === 'approve') {
     const updated = data.files.find((f) => f.key === file.key);
+    const profile = byId(db.voices, id);
+    if (profile?.unconfigured && !profile.manualInstructions && data.files.some(activeFile)) {
+      profile.manualInstructions = true;
+      changed();
+    }
     md.update.set(id, updated.key + '.md · v' + updated.version);
     if (id === mdCraftId && updated.version !== file.version) {
       // A test made against the previous foundation cannot approve a voice.
@@ -393,7 +398,7 @@ function mdCompare(f) {
 }
 function layerPicker() {
   const craft = md.id === mdCraftId;
-  const voice = db.voices
+  const voice = instructionSets()
     .map(
       (p) =>
         '<option value="' +
@@ -892,6 +897,7 @@ async function showRequest() {
         samples: examplesFor(p),
         brief: 'Write an opening paragraph about the last ferry home.',
       };
+  if (!save()) return;
   const request = await api.sources(input);
   const scope = { draft: 'New draft', continue: 'Continue', rewrite: 'Rewrite', shorten: 'Shorten' }[
     input.action

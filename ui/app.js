@@ -75,7 +75,16 @@ const byId = (list, id) => list.find((x) => x.id === id);
 const nextVoice = (name) => ({ id: uid(), name, samples: [], notes: [], unconfigured: true });
 function fresh() {
   const voices = [nextVoice('Creative'), nextVoice('Work')];
-  return { schema: 1, started: false, voices, voice: voices[0].id, drafts: [], active: null };
+  return {
+    schema: 1,
+    started: false,
+    voices,
+    voice: voices[0].id,
+    drafts: [],
+    active: null,
+    projects: [],
+    project: null,
+  };
 }
 let db,
   device,
@@ -90,15 +99,22 @@ let preview = {},
   brief = '',
   selection = [0, 0],
   retryMessage = '';
-const v = () => byId(db.voices, db.voice) || db.voices[0];
+const instructionSets = () => db.voices.filter((p) => !p.trainingOnly);
+const isTraining = () => page === 'training' || page === 'trainingFiles';
+const v = () =>
+  (isTraining() && byId(db.voices, db.trainingSource)) ||
+  byId(instructionSets(), db.voice) ||
+  instructionSets()[0];
 const doc = () => byId(db.drafts, db.active);
 const sampleData = () => (page === 'flow' ? work() : v());
 const active = () => sampleData().samples.filter((x) => x.enabled);
 const examplesFor = (p) => (p?.examples === false ? [] : p?.samples || []);
-const hasVoice = (p) => Boolean(p);
+const hasVoice = (p) => Boolean(p && !p.trainingOnly && (!p.unconfigured || p.manualInstructions));
+const defaultModel = () => db.modelId || device.models.find((x) => x.available)?.id || 'qwen4';
 const totalChars = () =>
   db.voices.reduce((n, x) => n + x.samples.reduce((m, s) => m + s.text.length, 0), 0) +
-  db.drafts.reduce((n, x) => n + x.text.length, 0);
+  db.drafts.reduce((n, x) => n + x.text.length, 0) +
+  db.projects.reduce((n, p) => n + p.files.reduce((m, f) => m + f.text.length, 0), 0);
 function save() {
   clearTimeout(saveTimer);
   if (!dirty) return true;
@@ -116,6 +132,7 @@ function save() {
   return !error;
 }
 function changed(now = true) {
+  if (page === 'editor' && projects.current()) projects.current().updated = Date.now();
   dirty = true;
   if (now) save();
   else {
@@ -177,14 +194,22 @@ function render() {
     model = modelStatus(
       page === 'flow'
         ? work().modelId
-        : (page === 'editor' ? byId(db.voices, doc()?.voice) : v())?.modelId ||
-            (page === 'editor' && !doc()?.voice ? db.modelId : 'qwen4'),
+        : page === 'models'
+          ? modelChoice.id
+          : page === 'editor'
+            ? doc()?.modelId || defaultModel()
+            : page === 'settings'
+              ? defaultModel()
+              : v().modelId || defaultModel(),
     );
   const oldScroll = $('.sheetScroll')?.scrollTop || 0;
   if (page === 'editor' && doc()?.voice) readFiles(doc().voice);
   root.innerHTML = {
     instructions,
     training: voiceTraining.view,
+    trainingFiles,
+    project: projects.view,
+    models: modelPage,
     welcome,
     flow,
     compare,
@@ -217,12 +242,18 @@ function welcome() {
     btn('privacy', 'How privacy works', 'LockKeyhole', 'flow') +
     '</div><div class="hero"><div class="overline"><span></span> PRIVATE WRITING STUDIO</div><h1>Your words.<br><em>Your voice.</em></h1>' +
     '<p>Start with the craft of writing. Add your own work to shape a personal voice, then guide each draft and review the edits.</p><div class="start">' +
-    btn('begin', 'Set up my Mac' + ico('ArrowRight'), '', 'primary big') +
+    btn('pj-new', 'Create project' + ico('ArrowRight'), '', 'primary big') +
+    btn(
+      v().setup ? 'resumeSetup' : 'begin',
+      v().setup ? 'Resume setup' : 'Set up my Mac',
+      'HardDrive',
+      'outline big',
+    ) +
     btn('demo', 'Try sample writing', 'Feather', 'outline big') +
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 2.5</span><span>' +
+    '<span class="demo"><i></i> Tern 2.6</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -276,9 +307,9 @@ const row = (icon, title, description) =>
   '<div class="rowico">' + ico(icon, 22) + '<div><b>' + title + '</b>' + muted(description) + '</div></div>';
 function modes() {
   const pick =
-    db.voices.length <= 3
+    instructionSets().length <= 3
       ? '<div class="segments">' +
-        db.voices
+        instructionSets()
           .map((p) =>
             btn(
               'mode:' + p.id,
@@ -291,7 +322,7 @@ function modes() {
           .join('') +
         '</div>'
       : '<select aria-label="Voice" id="mode">' +
-        db.voices
+        instructionSets()
           .map(
             (x) =>
               '<option value="' +
@@ -304,7 +335,12 @@ function modes() {
           )
           .join('') +
         '</select>';
-  return '<div class="flex switch">' + pick + ib('addVoice', 'Create a voice', 'Plus') + '</div>';
+  return (
+    '<div class="flex switch">' +
+    pick +
+    (page === 'voices' ? '' : ib('addVoice', 'Create a set', 'Plus')) +
+    '</div>'
+  );
 }
 function samplePanel() {
   const list = sampleData()
@@ -336,7 +372,7 @@ function samplePanel() {
     .join('');
   return (
     '<div class="hrow bar">' +
-    (page === 'flow' ? flowVoice() : modes()) +
+    (page === 'flow' || page === 'trainingFiles' ? flowVoice() : modes()) +
     '<div class="flex">' +
     btn('paste', 'Paste text', 'ClipboardPaste', 'outline small') +
     btn('import', 'Add files', 'Plus', 'outline small') +
@@ -383,7 +419,7 @@ function ruleList() {
     esc(profile.name) +
     '</h2></div>' +
     ib('rename', 'Rename voice', 'Pencil') +
-    btn('instructions', 'Instructions', 'BookOpenText', 'outline small') +
+    btn('instructions', 'Edit Markdown', 'BookOpenText', 'outline small') +
     '</div>' +
     '<div class="hrow obshead">' +
     tag('Observations') +
@@ -454,37 +490,67 @@ function compare() {
         : backBtn('voices') + btn('runPreview', 'Compare openings', 'Sparkles', 'primary'),
   );
 }
+const workspaceLinks = [
+  ['pj-project', 'Project files', 'FolderOpen'],
+  ['editor', 'Write', 'SquarePen'],
+  ['voices', 'Instructions', 'BookOpenText'],
+  ['training', 'Fine-tuning', 'Layers3'],
+];
 function nav() {
+  const project = projects.current();
+  const here = isTraining()
+    ? 'training'
+    : ['instructions', 'library'].includes(page)
+      ? 'voices'
+      : page === 'project'
+        ? 'pj-project'
+        : page;
+  const switcher = btn(
+    'pj-chooser',
+    '<span><small>Project</small><b>' +
+      esc(project?.name || 'Choose a project') +
+      '</b></span>' +
+      ico('ChevronDown', 16),
+    '',
+    'projectSwitch',
+    'title="Open or create a project"',
+  );
+  const links = workspaceLinks
+    .map(
+      ([key, title, icon], i) =>
+        (i === 2 ? '<div class="navSplit">Personalise</div>' : '') +
+        btn(key, title, icon, here === key ? 'active' : '', here === key ? 'aria-current="page"' : ''),
+    )
+    .join('');
+  const recent =
+    !project || !['editor', 'project'].includes(page)
+      ? ''
+      : '<div class="recent"><div class="hrow">' +
+        tag('Drafts') +
+        ib('new', 'New draft', 'Plus') +
+        '</div>' +
+        projects
+          .drafts()
+          .map((d) =>
+            btn(
+              'doc:' + d.id,
+              '<span>' + esc(d.title || 'Untitled') + '</span>',
+              'FileText',
+              page === 'editor' && d === doc() ? 'active' : '',
+            ),
+          )
+          .join('') +
+        btn('new', 'New draft', 'Plus', 'newbutton') +
+        '</div>';
   return (
     '<aside>' +
     brand +
-    '<nav>' +
-    [
-      ['editor', 'Write', 'SquarePen'],
-      ['library', 'Library', 'LibraryBig'],
-      ['voices', 'Voices', 'Feather'],
-      ['instructions', 'Instructions', 'BookOpenText'],
-      ['resumeSetup', v().setup ? 'Resume setup' : 'Voice setup', 'SlidersHorizontal'],
-      ['training', 'Fine-tuning', 'Layers3'],
-    ]
-      .map(([key, title, icon]) => btn(key, title, icon, page === key ? 'active' : ''))
-      .join('') +
-    '</nav><div class="recent"><div class="hrow">' +
-    tag('Drafts') +
-    ib('new', 'New draft', 'Plus') +
-    '</div>' +
-    db.drafts
-      .map((d) =>
-        btn(
-          'doc:' + d.id,
-          '<span>' + esc(d.title || 'Untitled') + '</span>',
-          'FileText',
-          page === 'editor' && d === doc() ? 'active' : '',
-        ),
-      )
-      .join('') +
-    btn('new', 'New draft', 'Plus', 'newbutton') +
-    '</div><div class="low">' +
+    switcher +
+    '<nav aria-label="Workspace">' +
+    links +
+    '</nav>' +
+    recent +
+    '<div class="low">' +
     btn('settings', 'Settings', 'Settings', page === 'settings' ? 'active' : '') +
     lock() +
     '</div></aside>'
@@ -520,41 +586,42 @@ const inner = (title, kicker, h, description, content) =>
   );
 function library() {
   return inner(
-    'Library',
-    'On this Mac',
-    'Writing library',
-    'Choose the writing Tern can draw on for your personal voice. Shared craft stays separate.',
+    'Instructions / Samples',
+    'Personal instructions',
+    'Writing samples',
+    'This collection guides one instruction set. Changes can affect versions trained on these samples. Project files stay separate.',
     samplePanel() +
       '<div class="foots">' +
-      backBtn('editor', 'Back to writing') +
-      primary('resumeSetup', v().setup ? 'Resume voice setup' : 'Set up voice') +
+      backBtn('voices', 'All instructions') +
+      primary('resumeSetup', v().setup ? 'Resume instruction setup' : 'Generate instructions') +
       '</div>',
   );
 }
 function voices() {
+  const p = v();
   return inner(
-    'Voices',
+    'Instructions',
     'Personalisation',
-    'Your voices',
-    'Your personal voice builds on the shared craft files. Use voice setup to generate six personal files, test them and approve changes.',
-    modes() +
-      '<div class="setupEntry">' +
+    'Saved instructions',
+    'Create reusable writing rules from samples or edit the six Markdown files by hand. Choose a set in Write for each draft.',
+    '<div class="setHeader">' +
+      modes() +
+      btn('addVoice', 'New set', 'Plus', 'outline small') +
+      '</div>' +
+      '<div class="setActions">' +
       btn(
         'resumeSetup',
-        v().setup ? 'Resume voice setup' : 'Set up this voice',
+        p.setup ? 'Resume setup' : 'Generate instructions',
         'SlidersHorizontal',
-        'outline small',
+        'primary small',
       ) +
-      btn('training', 'Fine-tune this voice', 'Layers3', 'outline small') +
+      btn('library', active().length + ' writing samples', 'Files', 'outline small') +
+      btn('craftFiles', 'Shared craft', 'BookOpenText', 'outline small') +
       '</div>' +
       ruleList() +
-      '<div class="footline">' +
-      btn('library', active().length + ' writing samples', 'Files', 'link') +
-      btn('preview', 'Preview voice', 'Eye', 'outline small', hasVoice(v()) ? '' : 'disabled') +
-      '</div>' +
       '<div class="foots">' +
-      btn('deleteVoice', 'Delete voice', 'Trash2', 'quiet', db.voices.length > 1 ? '' : 'disabled') +
-      btn('useVoice', 'Write with this voice', 'Feather', 'primary', hasVoice(v()) ? '' : 'disabled') +
+      btn('deleteVoice', 'Delete set', 'Trash2', 'quiet', instructionSets().length > 1 ? '' : 'disabled') +
+      btn('preview', 'Test instructions', 'Eye', 'outline', hasVoice(p) ? '' : 'disabled') +
       '</div>',
   );
 }
@@ -563,7 +630,7 @@ function settings() {
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 2.5 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    'Tern 2.6 · ' + device.chip + ' · ' + device.memory + ' GB memory',
     modelCard() +
       '<div class="paper setlist">' +
       row(
@@ -576,7 +643,7 @@ function settings() {
         'Private local library',
         'Tern saves writing, comments, Markdown files and instruction history as plain text under ' +
           esc(device.folder) +
-          '. The first V2 save preserves your V1 library in studio-v1.json. Use FileVault to protect these files at rest.',
+          '. The first project upgrade preserves your previous library in studio-v2.json. Use FileVault to protect these files at rest.',
       ) +
       row(
         'BookOpen',
@@ -587,7 +654,7 @@ function settings() {
       btn('craftFiles', 'Edit shared writing craft', 'BookOpenText', 'outline small') +
       signalPreference() +
       '<div class="foots">' +
-      btn('manage', 'Set up model & voice', 'Settings2', 'outline') +
+      btn('configureModels', 'Manage writing models', 'Settings2', 'outline') +
       btn('editor', 'Back to writing', 'ArrowRight', 'primary') +
       '</div>' +
       '<div class="hrow">' +
@@ -596,12 +663,22 @@ function settings() {
       '</div>',
   );
 }
-function newDraft(text = '', voice = v().id, title = '', prompt = '', reference = '') {
+function newDraft(text = '', voice = '', title = '', prompt = '', reference = '', inherit = null) {
+  if (!projects.current()) {
+    // The sample tour and pre-project onboarding can finish before the first project exists.
+    if (db.projects.length) return projects.chooser();
+    db.project = uid();
+    db.projects.push({ id: db.project, name: 'My writing', updated: Date.now(), active: null, files: [] });
+  }
   const id = uid();
   db.started = true;
   const profile = byId(db.voices, voice);
   const d = {
     id,
+    projectId: db.project,
+    modelId: inherit?.modelId || defaultModel(),
+    adapterId: inherit?.adapterId || '',
+    adapterVoiceId: inherit?.adapterVoiceId || '',
     title: title.slice(0, 160),
     text,
     voice: hasVoice(profile) ? voice : '',
@@ -613,7 +690,8 @@ function newDraft(text = '', voice = v().id, title = '', prompt = '', reference 
     editorial: true,
   };
   db.drafts.unshift(d);
-  db.active = id;
+  db.active = projects.current().active = id;
+  projects.current().updated = Date.now();
   changed();
   go('editor');
   if (!text) $('#title').focus();
@@ -634,6 +712,11 @@ async function updateNotes() {
     work().regenerate = true;
     invalidateVoice();
     changed();
+    return;
+  }
+  if (p.trainingOnly) {
+    changed();
+    await voiceTraining.sourcesChanged(p.id);
     return;
   }
   if (p.setup) {
@@ -739,10 +822,9 @@ function promptInput(range = selection) {
     [a, b] = range;
   const p = byId(db.voices, d.voice);
   return {
+    draftId: d.id,
     voice: !!p,
     voiceId: p?.id,
-    samples: examplesFor(p),
-
     craft: d.craft !== false,
     creative: d.creative || {},
     editorial: d.editorial !== false,
@@ -770,6 +852,7 @@ async function runPreview() {
         voice: !!i,
         voiceId: i ? v().id : undefined,
         preview: true,
+        previewModelId: model.id,
         craft: true,
         samples: i ? examplesFor(v()) : [],
 
@@ -811,6 +894,9 @@ async function act(key) {
   if (busy && a !== 'stop' && a !== 'pauseReading') return;
   if (page === 'editor' && d && !dlg.open && !canLeaveComment(a)) return;
   if (page === 'instructions' && !['close', 'mdAbandon', 'mdCopyLocal'].includes(a) && !flushFile()) return;
+  if (a.startsWith('pj-')) return projects.act(a, k);
+  if (a === 'configureModels') return openModels();
+  if (page === 'models' && Object.hasOwn(modelActions, a)) return modelActions[a](k);
   if (a === 'training' || a.startsWith('ft-')) return voiceTraining.act(a, k);
   if (Object.hasOwn(flowActions, a) && (page === 'flow' || ['resumeSetup', 'begin', 'manage'].includes(a)))
     return flowActions[a](k);
@@ -821,6 +907,7 @@ async function act(key) {
     case 'close':
       return close();
     case 'demo':
+      close();
       return sampleSet();
     case 'stop':
       return api.cancel();
@@ -828,7 +915,7 @@ async function act(key) {
       return modal(
         'Your writing stays here',
         muted(
-          'Tern keeps local copies of imports, Markdown instructions, proposed changes, history, creative direction, notes, briefs, comments, drafts and pending editorial versions. An upgrade from V1 also keeps a local studio-v1.json backup until you erase local writing or remove the backup. No sign-in, tracking or cloud writing service is used.',
+          'Tern keeps local copies of imports, Markdown instructions, proposed changes, history, creative direction, notes, briefs, comments, drafts and pending editorial versions. Upgrades can leave local studio-v1.json and studio-v2.json backups until you erase local writing or remove the backups. No sign-in, tracking or cloud writing service is used.',
         ) +
           muted(
             'Your Mac stores this library in plain text under ' +
@@ -898,7 +985,13 @@ async function act(key) {
           muted(format(words(s.text)) + ' words · ' + esc(p.name)) +
           btn(
             'toggle:' + k,
-            s.enabled ? 'Exclude from voice' : 'Use for this voice',
+            p.trainingOnly
+              ? s.enabled
+                ? 'Exclude from training'
+                : 'Include in training'
+              : s.enabled
+                ? 'Exclude from voice'
+                : 'Use for this voice',
             s.enabled ? 'Minus' : 'Check',
             'outline full',
           ),
@@ -916,7 +1009,8 @@ async function act(key) {
       return confirmAction(
         'Remove this sample?',
         byId(sampleData().samples, k).title +
-          ' will leave this voice. This can switch off trained versions based on it. Delete and retrain those versions to remove its influence. Your original document and approved instructions stay unchanged.',
+          (p.trainingOnly ? ' will leave this collection.' : ' will leave this instruction set.') +
+          ' Trained versions that used it may become unavailable. Delete and retrain those versions to remove its influence. Your original document stays unchanged.',
         'removeNow:' + k,
         'Remove sample',
       );
@@ -943,13 +1037,17 @@ async function act(key) {
     case 'rename':
     case 'addVoice':
       modal(
-        a === 'rename' ? 'Rename voice' : 'Create a voice',
-        '<label>Voice name<input id="name" maxlength="36" placeholder="Personal essays" value="' +
+        a === 'rename'
+          ? p.trainingOnly
+            ? 'Rename collection'
+            : 'Rename instruction set'
+          : 'Create an instruction set',
+        '<label>Name<input id="name" maxlength="36" placeholder="Personal essays" value="' +
           (a === 'rename' ? esc(p.name) : '') +
           '"></label>' +
           btn(
             a === 'rename' ? 'saveName' : 'createVoice',
-            a === 'rename' ? 'Save name' : 'Create voice',
+            a === 'rename' ? 'Save name' : 'Create set',
             'Check',
             'primary full',
           ),
@@ -963,7 +1061,7 @@ async function act(key) {
         !name ||
         db.voices.some((x) => (x !== p || a === 'createVoice') && x.name.toLowerCase() === name.toLowerCase())
       ) {
-        $('#name').setCustomValidity('Choose a unique voice name.');
+        $('#name').setCustomValidity('Choose a name that isn’t already in use.');
         return $('#name').reportValidity();
       }
       if (a === 'createVoice') {
@@ -973,7 +1071,10 @@ async function act(key) {
       } else p.name = name;
       close();
       changed();
-      if (a === 'createVoice') return startSetup(0);
+      if (a === 'createVoice') {
+        go('voices');
+        return say('Set created. Generate instructions or open Edit Markdown.');
+      }
       render();
       return;
     }
@@ -1000,54 +1101,43 @@ async function act(key) {
     case 'menu':
       return modal(
         'Workspace',
-        ['editor', 'library', 'voices', 'instructions', 'resumeSetup', 'training', 'settings', 'new']
-          .map((key, i) =>
-            btn(
-              key,
-              [
-                'Write',
-                'Library',
-                'Voices',
-                'Instructions',
-                'Voice setup',
-                'Fine-tuning',
-                'Settings',
-                'New draft',
-              ][i],
-              'ChevronRight',
-              'outline full',
-            ),
-          )
+        [['pj-chooser', 'Switch project'], ...workspaceLinks, ['settings', 'Settings'], ['new', 'New draft']]
+          .map(([key, title]) => btn(key, title, 'ChevronRight', 'outline full'))
           .join('') +
-          db.drafts
+          projects
+            .drafts()
             .map((x) => btn('doc:' + x.id, esc(x.title || 'Untitled'), 'FileText', 'quiet full'))
             .join(''),
       );
     case 'doc':
-      db.active = k;
-      db.voice = doc().voice || db.voice;
+      if (!byId(projects.drafts(), k)) return;
+      db.active = projects.current().active = k;
+      projects.current().updated = Date.now();
       changed();
       return go('editor');
     case 'new':
-      return newDraft('', page === 'editor' && doc() ? doc().voice : v().id);
-    case 'useVoice':
-      return newDraft();
+      if (!projects.current()) return projects.chooser();
+      return newDraft('', doc()?.voice || '', '', '', '', doc());
     case 'deleteVoice':
       return confirmAction(
         'Delete this voice?',
         'Remove ' +
           p.name +
-          ', its trained versions, Markdown files, pending changes, history and local samples. Existing drafts will switch to No voice.',
+          ', its trained versions, Markdown files, pending changes, history and local samples. Affected drafts will lose this instruction set or switch back to their base model.',
         'confirmVoice',
         'Delete voice',
       );
     case 'confirmVoice':
-      if (db.voices.length < 2) return;
+      if (instructionSets().length < 2 || p.trainingOnly) return;
       forgetVoice(p.id);
       voiceTraining.forget(p.id);
       db.voices = db.voices.filter((x) => x !== p);
-      for (const x of db.drafts) if (x.voice === p.id) x.voice = '';
-      db.voice = db.voices[0].id;
+      for (const x of db.drafts) {
+        if (x.voice === p.id) x.voice = '';
+        if (x.adapterVoiceId === p.id) x.adapterVoiceId = x.adapterId = '';
+      }
+      if (db.trainingSource === p.id) delete db.trainingSource;
+      db.voice = instructionSets()[0].id;
       close();
       changed();
       render();
@@ -1063,13 +1153,13 @@ async function act(key) {
     case 'confirmDelete':
       histories.delete(d.id);
       db.drafts = db.drafts.filter((x) => x !== d);
-      db.active = db.drafts[0]?.id || null;
+      db.active = projects.current().active = projects.drafts()[0]?.id || null;
       changed();
       return go('editor');
     case 'clear':
       return confirmAction(
         'Erase all local writing?',
-        'This permanently clears drafts, comments, references, instruction files, proposed changes, version history, trained voices, notes, samples and the V1 upgrade backup from Tern. Export anything you want to keep first. Original files, exports and the model stay on this Mac.',
+        'This permanently clears all projects, attached files, drafts, comments, references, instruction files, proposed changes, version history, trained voices, notes, samples and the upgrade backups from Tern. Export anything you want to keep first. Original files, exports and the model stay on this Mac.',
         'confirmClear',
         'Erase local writing',
       );
@@ -1079,14 +1169,16 @@ async function act(key) {
       db.eraseBackup = true;
       dirty = true;
       if (!save()) {
-        db = (await api.initial()).state || fresh();
+        device = await api.initial();
+        db = device.state || fresh();
+        projectState.migrate(db, device.trained);
         dirty = false;
         close();
         go(db.started ? 'editor' : 'welcome');
         return modal(
           'Check your local files',
           muted(
-            'Tern could not finish erasing your library and V1 backup. Check your local folder and its permissions before trying again.',
+            'Tern could not finish erasing your library and backups. Check your local folder and its permissions before trying again.',
           ) + btn('close', 'Close', '', 'primary full'),
         );
       }
@@ -1096,7 +1188,8 @@ async function act(key) {
       brief = '';
       resetPreview();
       changed();
-      return go('welcome');
+      go('welcome');
+      return projects.chooser();
     case 'reference':
       modal(
         'Reference for this draft',
@@ -1104,6 +1197,9 @@ async function act(key) {
           '<label>Project notes<textarea id="ref" maxlength="2200" rows="6" placeholder="Names, dates, places or facts…">' +
           esc(d.reference) +
           '</textarea></label>' +
+          (projects.current()?.files.length
+            ? btn('pj-reference', 'Choose from project files', 'FolderOpen', 'outline full')
+            : '') +
           btn('saveReference', 'Save reference', 'Paperclip', 'primary full') +
           (d.reference ? btn('dropReference', 'Remove reference', 'Trash2', 'quiet full') : ''),
       );
@@ -1124,6 +1220,8 @@ async function act(key) {
     case 'welcome':
     case 'compare':
     case 'editor':
+      if (!projects.current()) return projects.chooser();
+      return go(a);
     case 'library':
     case 'settings':
     case 'voices':
@@ -1159,10 +1257,10 @@ document.addEventListener('change', async (e) => {
       $('#examples').focus({ preventScroll: true });
       return;
     }
+    if (f.id === 'writingModel' && page === 'editor') return selectWritingModel(f.value);
     if (f.id === 'voice') {
       resetManualSignal();
       doc().voice = f.value;
-      if (f.value) db.voice = f.value;
       changed();
       render();
       return;
@@ -1209,11 +1307,19 @@ api.onStatus((event) => {
   device = await api.initial();
   model = device.model;
   db = device.state || fresh();
-  if (!db.started && (v().setup || db.voices.some((x) => x.samples.length))) startSetup();
-  else {
-    page = db.started ? 'editor' : 'welcome';
-    render();
+  device.versions ||= [];
+  const upgraded = projectState.migrate(db, device.trained);
+  if (upgraded) {
+    // Older libraries could contain approved manual files without a setup preview.
+    for (const profile of instructionSets()) {
+      if (profile.unconfigured && readFiles(profile.id)?.files.some(activeFile))
+        profile.manualInstructions = true;
+    }
+    changed();
   }
+  page = db.project ? (doc() ? 'editor' : 'project') : 'welcome';
+  render();
+  if (!dirty) projects.chooser();
   if (device.trainingWarning) say(device.trainingWarning);
 })().catch((error) => {
   root.innerHTML =

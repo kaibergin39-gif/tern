@@ -39,15 +39,15 @@ store.write({
     },
   ],
 });
-let jobs = 0;
+const jobs = [];
 training.Training = class extends training.Training {
   constructor(options) {
     super({
       ...options,
       probe: async () => '',
-      getPack: async () => ({ revision: 'test-only' }),
+      getPack: async (_, modelId) => ({ revision: 'test-only', modelId }),
       worker: async (job, pack, mode, arg, report) => {
-        jobs++;
+        jobs.push({ mode, modelId: pack.modelId, ...arg });
         if (mode === 'train') {
           assert.equal(arg.train.length, 3);
           assert.equal(arg.valid.length, 1);
@@ -57,7 +57,9 @@ training.Training = class extends training.Training {
           await wait(100);
           return { done: true };
         }
-        return { texts: arg.batch.map((_, i) => (arg.adapter ? 'First' : 'Second') + ' sample ' + i) };
+        if (arg.batch)
+          return { texts: arg.batch.map((_, i) => (arg.adapter ? 'First' : 'Second') + ' sample ' + i) };
+        return { text: arg.temperature === 0.7 ? 'The lamp had gone out.' : '{"edits":[]}' };
       },
     });
   }
@@ -66,6 +68,7 @@ training.Training = class extends training.Training {
   }
 };
 async function test(win) {
+  win.setContentSize(1280, 800);
   const web = win.webContents;
   const js = (q) => web.executeJavaScript(q);
   const until = async (expr) => {
@@ -86,28 +89,116 @@ async function test(win) {
       await wait(100);
     }
   };
+  const field = (id) => 'document.getElementById(' + JSON.stringify(id) + ')';
+  const choose = async (id, value) => {
+    const option = JSON.stringify(value);
+    await until(`${field(id)} && [...${field(id)}.options].some(o=>o.value===${option} && !o.disabled)`);
+    await js(`(() => {
+      const el = ${field(id)};
+      el.value = ${option};
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await until(field(id) + '?.value === ' + option);
+  };
+  const navigate = async (name) => {
+    if (!(await js('Boolean(' + button(name) + ')'))) await click('menu');
+    await click(name);
+  };
+  const draft = () => store.read().drafts.find((d) => d.id === 'draft');
+  const resume = async () => {
+    await until("document.querySelector('dialog[open] .pj-resume')");
+    const library = store.read();
+    assert.equal(library.projects.length, 1);
+    assert.equal(library.projects[0].active, 'draft');
+    assert.equal(library.projects[0].id, draft().projectId);
+    await click('pj-open:' + library.projects[0].id);
+    await until(field('writingModel'));
+  };
   assert(
     await js(
       "typeof require==='undefined' && typeof process==='undefined' && typeof tern.training==='function'",
     ),
   );
   assert.equal(await js("fetch('https://example.invalid/blocked').then(()=>true,()=>false)"), false);
-  await click('training:mine', 'ft-writing', 'ft-examples', 'ft-approve', 'ft-start', 'ft-confirm');
+  await resume();
+  await navigate('training');
+  await click('ft-writing', 'ft-examples', 'ft-approve', 'ft-start', 'ft-confirm');
   for (const key of ['a', 'b', 'tie']) await click('ft-vote:' + key, 'ft-next');
-  await click('ft-name', 'ft-activate');
-  await until(button('ft-off:mine'));
-  assert.equal(jobs, 3);
+  await click('ft-name', 'ft-save');
+  await until(button('ft-version:0'));
+  assert.equal(jobs.length, 3);
   const index = () =>
     JSON.parse(fs.readFileSync(path.join(data, 'voice-adapters/v-mine/index.json'), 'utf8'));
-  assert(index().active);
+  assert.equal(index().active, null);
+  assert.equal(index().versions.length, 1);
+  const id = index().versions[0].id;
+  assert.equal(draft().adapterId, '');
+  await navigate('editor');
+  await choose('writingModel', 'mine:' + id);
+  assert.equal(draft().voice, 'mine');
+  await choose('voice', '');
+  assert.equal(draft().adapterVoiceId, 'mine');
+  assert.equal(draft().adapterId, id);
+  assert.equal(draft().voice, '');
   const next = once(web, 'did-finish-load');
   web.reloadIgnoringCache();
   await next;
-  await click('ft-off:mine');
+  await resume();
+  assert.equal(await js(field('writingModel') + '.value'), 'mine:' + id);
+  assert.equal(await js(field('voice') + '.value'), '');
+  // An explicit version works without an installed GGUF. Its training corpus
+  // must not enter the prompt when no personal instruction set is selected.
+  await click('suggest');
+  await until(button('accept'));
+  assert.equal(draft().text, 'The lamp had gone out.');
+  assert.equal(draft().review.editorial.status, 'unchanged');
+  assert.equal(jobs.length, 5);
+  assert.equal(jobs[3].modelId, 'qwen17');
+  assert.equal(path.basename(jobs[3].adapter), id);
+  assert.equal(jobs[4].adapter, jobs[3].adapter);
+  assert.doesNotMatch(JSON.stringify(jobs[3].messages), /styleExamples|Personal voice · approved/);
+  await click('discard');
+  await choose('voice', 'mine');
+  assert.equal(draft().adapterId, id);
+  await click('suggest');
+  await until(button('accept'));
+  assert.equal(jobs[5].adapter, jobs[3].adapter);
+  assert.match(JSON.stringify(jobs[5].messages), /styleExamples/);
+  await click('accept');
+  await choose('writingModel', 'qwen4');
+  assert.equal(draft().modelId, 'qwen4');
+  assert.equal(draft().adapterVoiceId, '');
+  assert.equal(draft().adapterId, '');
+  assert.equal(draft().voice, 'mine');
+  assert.equal(draft().text, 'The lamp had gone out.');
+  // Changing the next draft's two selectors must not retarget this one.
+  await click('new');
+  await choose('writingModel', 'mine:' + id);
+  await choose('voice', '');
+  const second = store.read().drafts.find((d) => d.id !== 'draft');
+  assert.equal(second.adapterId, id);
+  assert.equal(second.voice, '');
+  await navigate('doc:draft');
+  assert.equal(await js(field('writingModel') + '.value'), 'qwen4');
+  assert.equal(await js(field('voice') + '.value'), 'mine');
+  // A standalone training collection must not appear as a selectable
+  // instruction set, alter the project attachments or update saved samples.
+  await navigate('training');
+  await click('ft-create');
+  await js(field('ft-collection') + ".value = 'Test collection'");
+  await click('ft-created', 'paste');
+  await js(field('pd') + ".value = 'One evening the lamplighter put the small steps back in their usual place.'");
+  await click('addPaste');
+  const collection = store.read().voices.find((v) => v.trainingOnly);
+  assert.equal(collection.samples.length, 1);
+  assert.equal(store.read().trainingSource, collection.id);
+  assert.equal(store.read().projects[0].files.length, 0);
+  await navigate('editor');
+  assert.deepEqual(await js("[...document.getElementById('voice').options].map(o=>o.value)"), ['', 'mine']);
   assert.equal(index().active, null);
   assert.deepEqual(store.read().voices[0].samples, samples);
   console.log(
-    'PASS isolated renderer, offline CSP, four training steps, blind reveal, activation, real persistence, rollback',
+    'PASS project migration, offline CSP, training, blind reveal, saved versions, independent draft choices, reload, tuned generation, review and rollback',
   );
 }
 dialog.showErrorBox = () => app.exit(1);

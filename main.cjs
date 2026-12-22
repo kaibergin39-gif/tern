@@ -115,7 +115,7 @@ function wire() {
     }
   }
   handle('training', (input) => {
-    if ((writing || extracting || settingUp()) && !['status', 'stop', 'pause'].includes(input?.op))
+    if ((writing || extracting || settingUp()) && !['status', 'versions', 'stop', 'pause'].includes(input?.op))
       throw Error('Wait for the current model operation.');
     return training.action(input);
   });
@@ -160,6 +160,7 @@ function wire() {
     return {
       state,
       trained: training.activeMap(state),
+      versions: training.versions(state),
       trainingWarning: training.warning,
       starters,
       craftStarters,
@@ -242,15 +243,13 @@ function wire() {
     cancelModels();
   });
   handle('analyze', (samples) => analyze(samples));
-  handle('sources', (input) => buildPrompt(harness.input(input)));
+  handle('sources', (input) =>
+    buildPrompt(input.draftId === undefined ? harness.input(input) : training.route(input).request),
+  );
   handle('write', async (input) => {
-    const state = store.read();
-    const voice = input.voice && state?.voices.find((p) => p.id === input.voiceId);
-    const modelId = voice ? voice.modelId || 'qwen4' : state?.modelId;
     if (writing || extracting || settingUp() || training.busy) throw Error('Finish the current task first.');
-    const item = voice && training.current(voice);
-    const request = harness.input(input);
-    return item ? training.write(voice, item, request) : generate(modelId, request);
+    const { request, modelId, owner, item } = training.route(input);
+    return item ? training.write(owner, item, request) : generate(modelId, request);
   });
   handle('import', async () => {
     if (opening) return [];
@@ -266,7 +265,7 @@ function wire() {
       const results = [];
       for (const file of filePaths) {
         try {
-          results.push(await readDocument(file));
+          results.push({ ...(await readDocument(file)), type: path.extname(file).slice(1).toUpperCase() });
         } catch (error) {
           results.push({ title: path.basename(file), error: error.message });
         }

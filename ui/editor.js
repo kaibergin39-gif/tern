@@ -113,7 +113,7 @@ function editor() {
       'Write',
       'Drafts',
       'Start a new draft',
-      'Your voice notes are ready when you need them.',
+      'Write freely or choose saved instructions and a model in Ask Tern.',
       btn('new', 'New draft', 'Plus', 'primary'),
     );
   if (!ed.reviewVisited) {
@@ -132,7 +132,7 @@ function editor() {
     '<section class="desk"><div class="editbar"><div class="path">' +
     button('sidebar', 'Side', 'Show or hide drafts') +
     btn('menu', '', 'Menu', 'ib mobilenav', 'aria-label="Workspace menu"') +
-    '<span class="trail">Drafts</span>' +
+    btn('pj-project', esc(projects.current().name), '', 'trail projectTrail') +
     ico('ChevronRight', 15) +
     '<strong id="crumb">' +
     esc(d.title || 'Untitled') +
@@ -268,6 +268,7 @@ function layerControls(d, opts) {
   const active = byId(db.voices, d.voice);
   return (
     '<section class="writingLayers" aria-label="Writing layers for this draft">' +
+    draftModels(d) +
     '<div class="layerRow"><span class="layerNo">1</span>' +
     btn(
       'craftFiles',
@@ -279,20 +280,19 @@ function layerControls(d, opts) {
     layerSwitch('toggleCraft', 'Writing craft', d.craft !== false) +
     '</div>' +
     '<div class="layerRow"><span class="layerNo">2</span>' +
-    '<div class="layerVoice"><label for="voice">Personal voice</label><div class="pick">' +
+    '<div class="layerVoice"><label for="voice">Saved instructions</label><div class="pick">' +
     '<select id="voice" title="' +
     esc(active?.name || 'No voice') +
     '">' +
     '<option value="" ' +
     (!d.voice ? 'selected' : '') +
-    '>No voice</option>' +
+    '>None</option>' +
     opts +
     '</select>' +
     ico('ChevronDown', 15) +
     '</div></div>' +
     (active ? button('instructions', 'BookOpenText', 'Open personal voice files') : '') +
     '</div>' +
-    (active ? voiceTraining.editorControl(active.id) : '') +
     '<div class="layerRow"><span class="layerNo">3</span>' +
     btn(
       'creativeDirection',
@@ -316,17 +316,16 @@ function promptForm() {
   const d = doc(),
     s = hasSelection() && revising(),
     empty = !d.text.trim();
-  const opts = db.voices
+  const opts = instructionSets()
+    .filter((p) => hasVoice(p) || p.id === d.voice)
     .map(
       (p) =>
         '<option value="' +
         p.id +
         '" ' +
         (d.voice === p.id ? 'selected ' : '') +
-        (hasVoice(p) ? '' : 'disabled') +
         '>' +
         esc(p.name) +
-        (hasVoice(p) ? '' : ' · Add samples') +
         '</option>',
     )
     .join('');
@@ -1063,10 +1062,9 @@ function shortcuts() {
   );
 }
 async function generate() {
-  if (!model.available && !device.trained?.[doc().voice]) {
-    if (doc().voice) db.voice = doc().voice;
-    return startSetup(0);
-  }
+  if (!doc().adapterId && !model.available) return openModels();
+  if (doc().adapterId && (!versionFor(doc()) || versionFor(doc()).stale))
+    return say('This version is unavailable. Choose another writing model.');
   finishManualSignal();
   const input = promptInput(),
     d = doc();
@@ -1112,7 +1110,7 @@ async function generate() {
   }
   if (!result?.text?.trim()) throw new Error('Try giving Tern a little more detail.');
   if (action === 'draft' && d.text.trim()) {
-    newDraft('', d.voice, (d.title || 'Untitled') + ' · Alternative', d.brief, d.reference);
+    newDraft('', d.voice, (d.title || 'Untitled') + ' · Alternative', d.brief, d.reference, d);
     Object.assign(doc(), {
       craft: d.craft !== false,
       editorial: d.editorial !== false,
