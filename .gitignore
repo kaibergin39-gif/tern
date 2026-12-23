@@ -27,3 +27,4 @@ draft-files.json
 *.pem
 *.p12
 *-run-*/
+ui/prosemirror.js

@@ -1,0 +1,4 @@
+export { Schema, Fragment, Slice } from 'prosemirror-model';
+export { EditorState, TextSelection } from 'prosemirror-state';
+export { EditorView } from 'prosemirror-view';
+export { baseKeymap, splitBlockAs, toggleMark } from 'prosemirror-commands';

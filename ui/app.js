@@ -120,7 +120,14 @@ function save() {
   if (!dirty) return true;
   let error;
   try {
-    error = api.save(db);
+    // A selection temporarily offers Rewrite. Formatting it should not
+    // change the writing action that opens on the next launch.
+    const activeDraft = page === 'editor' && ed.priorAction && doc();
+    const state =
+      activeDraft?.action === 'rewrite'
+        ? { ...db, drafts: db.drafts.map((d) => (d === activeDraft ? { ...d, action: ed.priorAction } : d)) }
+        : db;
+    error = api.save(state);
     if (!error) delete db.eraseBackup;
   } catch {
     error = 'Tern could not reach local storage.';
@@ -207,6 +214,7 @@ function render() {
     );
   const oldScroll = $('.sheetScroll')?.scrollTop || 0;
   if (page === 'editor' && doc()?.voice) readFiles(doc().voice);
+  manuscript.destroy();
   root.innerHTML = {
     instructions,
     training: voiceTraining.view,
@@ -256,7 +264,7 @@ function welcome() {
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 2.7</span><span>' +
+    '<span class="demo"><i></i> Tern 2.8</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -633,7 +641,7 @@ function settings() {
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 2.7 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    'Tern 2.8 · ' + device.chip + ' · ' + device.memory + ' GB memory',
     modelCard() +
       '<div class="paper setlist">' +
       row(
@@ -897,6 +905,7 @@ async function act(key) {
   if (busy && a !== 'stop' && a !== 'pauseReading') return;
   if (page === 'editor' && d && !dlg.open && !canLeaveComment(a)) return;
   if (page === 'instructions' && !['close', 'mdAbandon', 'mdCopyLocal'].includes(a) && !flushFile()) return;
+  if (page === 'editor' && d && a === 'fmt') return manuscript.format(k);
   if (page === 'editor' && d && Object.hasOwn(draftTools.actions, a)) return draftTools.actions[a](k);
   if (a.startsWith('pj-')) return projects.act(a, k);
   if (a === 'configureModels') return openModels();
@@ -1279,7 +1288,7 @@ document.addEventListener('input', (e) => {
   const el = e.target;
   el.setCustomValidity?.('');
   if (page !== 'flow' && el.id === 'brief') brief = el.value;
-  if (page === 'editor' && !busy) onEditorInput(el, e);
+  if (page === 'editor' && !busy && el.id !== 'draft') onEditorInput(el, e);
 });
 api.onStatus((event) => {
   if (event.type === 'training') return voiceTraining.progress(event);

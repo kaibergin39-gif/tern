@@ -1,12 +1,15 @@
 {
   "name": "tern-private-writer",
   "productName": "Tern",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "A private, offline writing studio for Mac.",
   "author": "Tern",
   "private": true,
   "main": "main.cjs",
   "scripts": {
+    "build:editor": "node scripts/build-editor.mjs",
+    "pretest": "npm run build:editor",
+    "prestart": "npm run build:editor",
     "test": "node --test --test-isolation=none test/*.test.cjs",
     "start": "electron .",
     "package": "python3 scripts/package.py"
@@ -16,5 +19,12 @@
     "harper.js": "3.2.0",
     "pdfjs-dist": "5.4.624",
     "saxes": "6.0.0"
+  },
+  "devDependencies": {
+    "@rollup/wasm-node": "5.2.1",
+    "prosemirror-commands": "1.7.3",
+    "prosemirror-model": "1.26.0",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.45.0"
   }
 }

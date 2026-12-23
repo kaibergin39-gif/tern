@@ -1,4 +1,4 @@
-Tern 2.7 for Apple silicon  •  Proofread and save your work
+Tern 2.8 for Apple silicon  •  Format and save your writing
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
@@ -25,6 +25,10 @@ GGUF from its Contents/Resources folder.
    None uses no personal instructions. Writing craft has its own switch.
    The ZIP contains no model weights or personal data.
 
+   Use the bar above the page for headings, bold (Command B), italics
+   (Command I), lists and quotes. Press Return on an empty list item to end
+   the list. Clear formatting removes styling from your selection.
+
 4. Click Proofread to check English spelling, grammar and punctuation.
    Select a passage first to check just those words. Choose a spelling
    preference, then apply or skip each suggestion. Command Z undoes a change.
@@ -34,6 +38,9 @@ GGUF from its Contents/Resources folder.
    Command S. Choose Word (.docx), Markdown (.md), plain text (.txt) or PDF.
    Next time Command S updates that file. Shift Command S opens Save As
    for another name, folder or format. Only the draft body is included.
+   Word, Markdown and PDF keep the formatting you apply in Write. Plain
+   text saves just the words and line breaks. To include a title on the
+   page, type it in the draft and choose Heading 1.
    Comments and notes stay in Tern. Use a local folder for private work.
    Changes in other apps do not sync back. Save As asks you to choose
    a destination again if the last file moved or changed.

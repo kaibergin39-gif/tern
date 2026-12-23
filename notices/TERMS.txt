@@ -31,3 +31,6 @@ Proofreading uses Harper.js 3.2.0 by Elijah Potter and contributors, distributed
 under the Apache License 2.0. Its licence is in node_modules/harper.js/LICENSE.
 The app includes the inlined English language engine for local use.
 https://github.com/Automattic/harper
+
+Tern's writing editor includes ProseMirror and orderedmap. The relevant
+MIT licence texts and version numbers are in editor-licenses.txt.

@@ -4,8 +4,8 @@ icons.Proof = '<path d="m3 15 5-12 5 12M5 11h6M10 19l3 3 8-9"/>';
 const draftTools = (() => {
   const formats = [
     ['docx', 'Word document', 'Edit in Word or Pages', 'FilePenLine'],
-    ['md', 'Markdown', 'Keep the Markdown you typed', 'BookOpenText'],
-    ['txt', 'Plain text', 'Simple UTF-8 text', 'AlignLeft'],
+    ['md', 'Markdown', 'Headings, emphasis and lists', 'BookOpenText'],
+    ['txt', 'Plain text', 'Text only, without formatting', 'AlignLeft'],
     ['pdf', 'PDF', 'A paginated copy for reading or printing', 'FileText'],
   ];
   const languages = {
@@ -41,11 +41,18 @@ const draftTools = (() => {
 
   // The host remembers the destination. The editor only needs the filename
   // and a baseline for marking later edits that have not been saved to it.
+  const savedContent = (d, format) => ({
+    body: d.text,
+    styles: format === 'txt' ? undefined : JSON.stringify(d.formatting),
+  });
   function update() {
     const button = $('.savePair [data-a="saveDraft"]');
     if (!button) return;
     const link = ed.savedFile;
-    const changed = !!link && doc().text !== link.body;
+    const changed =
+      !!link &&
+      (doc().text !== link.body ||
+        (link.format !== 'txt' && JSON.stringify(doc().formatting) !== link.styles));
     button.classList.toggle('fileChanged', changed);
     button.title = link
       ? 'Save to ' + link.name + ' (⌘S)' + (changed ? ' · Changes saved in Tern only' : '')
@@ -55,14 +62,18 @@ const draftTools = (() => {
   function mount() {
     const d = doc();
     if (ed.savedFile !== undefined) return update();
-    const text = d.text;
+    const snapshot = { text: d.text, formatting: d.formatting };
     const editor = ed;
     ed.savedFile = null;
     api
       .fileInfo(d.id)
       .then((info) => {
         if (!info || editor !== ed || doc() !== d || ed.savedFile) return;
-        ed.savedFile = { name: info.name, body: info.changed ? null : text };
+        ed.savedFile = {
+          name: info.name,
+          format: info.format,
+          ...(!info.changed && savedContent(snapshot, info.format)),
+        };
         update();
       })
       .catch(() => {}); // Save still checks the destination in the main process.
@@ -106,7 +117,7 @@ const draftTools = (() => {
   async function saveToFile(format = null) {
     if (saving || !save()) return;
     const d = doc(),
-      body = d.text;
+      snapshot = { text: d.text, formatting: d.formatting };
     saving = true;
     try {
       modal('Saving draft', '<div class="toolWait" role="status">' + busyLabel + '</div>');
@@ -117,7 +128,7 @@ const draftTools = (() => {
       close();
       if (doc() !== d || result.canceled) return;
       if (result.needsFormat) return saveAs(result.conflict);
-      ed.savedFile = { name: result.name, body };
+      ed.savedFile = { name: result.name, format: result.format, ...savedContent(snapshot, result.format) };
       update();
       say('Saved ' + result.name);
     } finally {
@@ -313,11 +324,8 @@ const draftTools = (() => {
       if (p.body.length + delta > 400000 || totalChars() + delta > 8000000)
         throw Error('There isn’t enough room for this change. Shorten the draft first.');
       // Use the ordinary edit path for undo, comment anchors and any open review.
-      const field = $('#draft');
       resetManualSignal();
-      ed.pendingRange = [start, end];
-      field.setRangeText(replacement, start, end, 'end');
-      onEditorInput(field, { inputType: 'proofreading' });
+      manuscript.replace(start, end, replacement, 'proofreading');
       p.body = p.draft.text;
       p.end += delta;
       p.accepted++;

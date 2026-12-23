@@ -1,6 +1,6 @@
 # Tern
 
-An offline writing studio for Apple silicon. **Tern 2.7** adds offline proofreading and file saving to the project editor. Build your own instructions, optionally train a local model and choose either or both for each draft.
+An offline writing studio for Apple silicon. **Tern 2.8** adds a formatting bar to Write and keeps your styling in Word, Markdown and PDF. Build your own instructions, optionally train a local model and choose either or both for each draft.
 
 **Release status** — This is an ad hoc signed test build. Native Mac launch, the optional installer and Metal performance on a 16 GB Air still need device verification. No Apple notarisation or Developer ID signing is included. See [getting started](START-HERE.txt) and [verification notes](docs/verification.md).
 
@@ -16,7 +16,18 @@ Open Tern and choose **Create project**. On your next launch, **Continue** reope
 - **Open a file** to read its local text copy. Use **Copy to new draft** to edit it or **Use as reference** to select a passage for a draft. You can also use **Add reference** in the editor. Select text, choose **Add selection** and save the reference. Each draft can hold up to 2,200 characters of reference text.
 - **Your originals stay untouched.** File changes in Finder do not sync. Moving or removing a file leaves excerpts already copied to drafts intact. Attachments never automatically become model context, instruction samples or training data.
 
-[See the project dashboard](docs/project-files.png) · [See the writing controls](docs/writing.png)
+[See the project dashboard](docs/project-files.png)
+
+## Format your writing
+
+![Tern's Write view with chapter headings, emphasis, a quote and two lists](docs/writing.png)
+
+- **Headings** — Place the cursor on a line and choose Heading 1, 2 or 3 from the paragraph menu (⌥⌘1–3). Choose Paragraph (⌥⌘0) to return to body text.
+- **Bold and italics** — Select a phrase and press ⌘B or ⌘I. You can also switch either style on before you type. Press the same shortcut again to switch it off.
+- **Lists and quotes** — Select several lines to turn them into a bulleted list, a numbered list or a block quote. In a list, press Return for another item. Press Return on an empty item to finish the list.
+- **Clear formatting** — Select a passage and click the last button in the bar. Without a selection, this clears the current paragraph. Use ⌘Z to undo.
+
+Tern autosaves the formatting with your draft. The local model and proofreader receive the underlying words without added markup. You can comment on styled text and restore both the text and its formatting after an AI revision. Imported project documents supply plain text. Apply styles in Write before saving a formatted copy.
 
 ## Proofread and save
 
@@ -28,10 +39,10 @@ You can write, check your text and save a document without downloading an AI mod
 
 | Format | Saved result |
 | --- | --- |
-| Word (.docx) | Editable paragraphs, blank lines and tabs in a Word document |
-| Markdown (.md) | UTF-8 text with your Markdown syntax preserved |
-| Plain text (.txt) | UTF-8 text as typed |
-| PDF (.pdf) | A4 pages in a book typeface with print margins |
+| Word (.docx) | Editable heading styles, emphasis, native lists and quotes |
+| Markdown (.md) | Markdown headings, emphasis, lists and quotes |
+| Plain text (.txt) | UTF-8 text and line breaks only |
+| PDF (.pdf) | Styled A4 pages with print margins and list numbering |
 
 ![Review a suggested correction without changing the rest of the draft](docs/proofread.png)
 
@@ -39,7 +50,9 @@ You can write, check your text and save a document without downloading an AI mod
 
 **Library and files.** Tern keeps autosaving in its private library. A small amber dot on Save marks edits since the last file save. Hover over Save to see the filename. Only explicit saves write to that file. If it moved or changed externally, Tern asks you to choose again. Edits made in other apps do not sync back. Deleting a draft forgets its destination and leaves the saved file on disk.
 
-**What goes into the file.** All four formats contain the current draft body, including pending edits. The draft title suggests the filename. Include it in the body if it should appear on the page. Comments, references, instructions and review history stay in Tern. The editor works with text. Markdown characters stay literal in Word and PDF. For PDF, split drafts with more than 20,000 line breaks. Choose an on-device folder if you want to avoid cloud sync.
+**What goes into the file.** All four formats contain the current draft body, including pending edits. The draft title suggests the filename. Include it in the body if it should appear on the page. Comments, references, instructions and review history stay in Tern. For PDF, split drafts with more than 20,000 line breaks. Choose an on-device folder if you want to avoid cloud sync.
+
+**Existing Markdown drafts.** A draft with no toolbar formatting saves to Markdown exactly as typed. Once you apply styles, Tern generates Markdown from them and escapes literal Markdown characters to preserve what you see. Overlapping emphasis may use inline HTML. Word and PDF keep typed Markdown characters literal.
 
 **Language.** The offline English checker uses [Harper](https://github.com/Automattic/harper) and a few local rules. Choose UK (default), US, Australian or Canadian spelling. Tern remembers the choice. A pass returns up to 100 suggestions. Select shorter passages for longer lists. Unbroken tokens of 40 or more characters are skipped. The checker can miss errors or flag deliberate dialogue, so you decide what to change.
 
@@ -202,7 +215,7 @@ The shared files live in `Instructions/__craft__/` and personal files in `Instru
 
 ## Use the Mac app
 
-1. Download **Tern-2.7-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
+1. Download **Tern-2.8-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
 2. Expand the ZIP and move Tern.app to Applications. This personal build is ad hoc signed and has no Apple notarization. If macOS blocks an unverified developer, first check that the file is the expected download. Use Apple's instructions for opening a trusted app under System Settings → Privacy & Security. Leave system security features enabled. A managed Mac may require an administrator. A warning about damage or malware is different. Stop and check the download in that case.
 3. Create a project or continue one. Set up a model under Settings when you want generation. Confirm the results on your own writing. A smaller model can miss a request for length, perspective or tone. The 4B model is recommended on a 16 GB Mac.
 
@@ -227,6 +240,8 @@ python3 scripts/engine.py
 python3 scripts/package.py
 ```
 
+The editor uses [ProseMirror](https://prosemirror.net/) with a local browser bundle. The commands `npm start`, `npm test` and the packaging script build it automatically from pinned dependencies. To run individual Electron checks from a fresh install, run `npm run build:editor` first.
+
 By default the ZIP is placed one directory above this project. Build the offline edition with the two pinned models below.
 
 ```sh
@@ -247,6 +262,7 @@ For local development use an Electron 45.8.2 executable. With Electron available
 
 ```sh
 node --test --test-isolation=none test/*.test.cjs
+electron scripts/formatting-test.cjs
 electron scripts/draft-tools-test.cjs
 electron scripts/pdf-desktop-test.cjs
 electron scripts/project-desktop-test.cjs
@@ -263,7 +279,7 @@ electron scripts/instruction-test.cjs /path/to/Qwen3-4B-Instruct-2507-Q4_K_M.ggu
 
 The layer desktop test checks the craft-only start, per-draft controls, approval, persistence and review. For a UI-only run set TERN_UI_ONLY=1. Model output varies, including on the fixed sentence probe. The desktop test creates a separate test-run directory and stubs the native file chooser paths. The parser, storage, renderer and writing engine are real. Set TERN_TEST_FILE=1 to test copying the model instead of linking a fixture. The test can leave a model copy in the test directory. It does not modify the ordinary user library.
 
-The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 2.7 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
+The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 2.8 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
 
 ## Diagram credits
 

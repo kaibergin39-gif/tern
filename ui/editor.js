@@ -62,8 +62,17 @@ function historyFor(d = doc()) {
   return histories.get(d.id);
 }
 function snapshot() {
-  const { text, comments = [], action, review = null, direction = '' } = doc();
-  return { text, comments, action, review, direction, range: [...selection] };
+  const { text, formatting, comments = [], action, review = null, direction = '' } = doc();
+  return {
+    text,
+    formatting,
+    comments,
+    action,
+    review,
+    direction,
+    range: [...selection],
+    priorAction: ed.priorAction,
+  };
 }
 function remember(typing = false) {
   const h = historyFor();
@@ -85,9 +94,9 @@ function stepHistory(key) {
   const h = historyFor(),
     next = h[key].pop();
   if (!next) return;
-  ed.priorAction = null;
   h[key === 'undo' ? 'redo' : 'undo'].push(snapshot());
-  const { range, ...state } = next;
+  const { range, priorAction, ...state } = next;
+  ed.priorAction = priorAction;
   Object.assign(doc(), state);
   ed.lastTyped = 0;
   ed.active = '';
@@ -162,12 +171,13 @@ function editor() {
     '<div id="mdBanner" role="status">' +
     fileBanner(d) +
     '</div>' +
-    '<div class="editbody"><section class="canvas" aria-label="Manuscript"><div class="sheetScroll"><div class="sheet">' +
+    '<div class="editbody"><section class="canvas" aria-label="Manuscript">' +
+    manuscript.toolbar() +
+    '<div class="sheetScroll"><div class="sheet">' +
     '<input id="title" aria-label="Draft title" maxlength="160" placeholder="Untitled" value="' +
     esc(d.title) +
     '">' +
-    '<div class="writing"><div id="mirror" aria-hidden="true"></div>' +
-    '<textarea id="draft" maxlength="400000" aria-label="Draft text" placeholder="Start writing here, or ask Tern for a first draft…" spellcheck="false"></textarea>' +
+    '<div class="writing"><div id="draft" spellcheck="false"></div>' +
     '<div id="pins"></div></div></div></div>' +
     '<div class="readout"><div><span id="wc"></span><span id="reading"></span></div>' +
     (d.review
@@ -605,6 +615,10 @@ function choosePass(choice) {
   finishManualSignal();
   remember();
   d.review = { ...d.review, editorial: swap.editorial };
+  d.formatting = TernFormat.remap(d.formatting, d.text, swap.text, [
+    swap.editorial.start,
+    swap.caret - swap.text.length + d.text.length,
+  ]);
   d.text = swap.text;
   d.comments = swap.comments;
   ed.hideBar = true;
@@ -681,8 +695,7 @@ function fillPanel() {
 function mountEditor(oldScroll) {
   draftTools.mount();
   const field = $('#draft');
-  field.value = doc().text;
-  field.setSelectionRange(...selection);
+  manuscript.mount(field);
   fillPanel();
   resize();
   const sheet = $('.sheetScroll');
@@ -699,28 +712,12 @@ function mountEditor(oldScroll) {
     ed.dragging = true;
     $('#selectBar').hidden = true;
   };
-  field.onbeforeinput = (e) => {
-    if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') {
-      e.preventDefault();
-      dispatch(e.inputType === 'historyUndo' ? 'undo' : 'redo');
-      return;
-    }
-    ed.pendingRange = [field.selectionStart, field.selectionEnd];
-    ed.deletion = e.inputType;
-  };
   if (busy) return;
   positionToolbar();
 }
 function resize() {
   const f = $('#draft');
   if (!f) return;
-  const scroll = $('.sheetScroll').scrollTop;
-  f.style.height = 'auto';
-  f.style.height = f.scrollHeight + 3 + 'px';
-  f.scrollTop = 0;
-  $('.sheetScroll').scrollTop = scroll;
-  const mirror = $('#mirror');
-  mirror.textContent = f.value + '\u200b';
   drawStatus();
   markText();
 }
@@ -732,17 +729,11 @@ function drawStatus() {
   const h = historyFor();
   for (const a of ['undo', 'redo']) $('[data-a="' + a + '"]').disabled = busy || !h[a].length;
 }
-// A layout twin under the native textarea lets the editor retain keyboard,
-// IME, and clipboard behaviour without turning user prose into HTML.
 function bounds(start, end) {
-  const node = $('#mirror').firstChild,
-    r = new Range();
-  r.setStart(node, Math.min(start, node.length));
-  r.setEnd(node, Math.min(end, node.length));
-  return r;
+  return manuscript.bounds(start, end);
 }
 function markText() {
-  const m = $('#mirror');
+  const m = $('#draft');
   if (!m || !m.firstChild) return;
   CSS.highlights.clear();
   const d = doc(),
@@ -923,6 +914,7 @@ function onEditorInput(el, e) {
     }
     if (ed.composing) ed.composing = remap([ed.composing])[0];
     d.text = el.value;
+    d.formatting = e.formatting;
     if (e.inputType !== 'proofreading') queueManualSignal(before, d);
     draftTools.update();
     if (ed.priorAction) {
@@ -1061,6 +1053,9 @@ function shortcuts() {
         ['Focus mode', '⇧ ⌘ F'],
         ['Leave focus or dismiss', 'Esc'],
         ['New draft', '⌘ N'],
+        ['Bold or italic', '⌘ B  /  ⌘ I'],
+        ['Heading 1, 2 or 3', '⌥ ⌘ 1–3'],
+        ['Paragraph', '⌥ ⌘ 0'],
         ['Proofread draft or selection', '⌘ ;'],
         ['Save draft to file', '⌘ S'],
         ['Save As', '⇧ ⌘ S'],
@@ -1150,7 +1145,14 @@ function applyOutput(result, start, end, action) {
   const previous = d.review;
   d.review = previous
     ? { ...previous, touched: true }
-    : { original: d.text, originalComments: comments(), start, end, action };
+    : {
+        original: d.text,
+        originalFormatting: d.formatting,
+        originalComments: comments(),
+        start,
+        end,
+        action,
+      };
   d.review.warning = [previous?.warning, result.warning].filter(Boolean).join(' ').slice(-5000);
   delete d.review.editorial;
   if (result.editorial) {
@@ -1165,6 +1167,7 @@ function applyOutput(result, start, end, action) {
     };
   }
   d.comments = TernEdits.remap(comments(), d.text, next, [start, end]);
+  d.formatting = TernFormat.remap(d.formatting, d.text, next, [start, end]);
   d.text = next;
   d.direction = '';
   d.action = 'continue';
@@ -1197,6 +1200,7 @@ function finishReview(restore) {
       throw new Error('Free some library space before restoring this draft.');
     remember();
     d.text = r.original;
+    d.formatting = r.originalFormatting;
     d.comments = r.originalComments || [];
     d.action = r.action;
     selection = [r.start, r.end];
@@ -1204,6 +1208,7 @@ function finishReview(restore) {
     if (!historyFor().undo.length)
       historyFor().undo.push({
         text: r.original,
+        formatting: r.originalFormatting,
         comments: r.originalComments || [],
         action: r.action,
         review: null,
@@ -1362,7 +1367,7 @@ const editActions = {
       return modal(
         'Restore original?',
         muted(
-          'This restores the text and comments from before this review, including any passages you have changed by hand. You can undo it during this session.',
+          'This restores the text, formatting and comments from before this review, including any passages you have changed by hand. You can undo it during this session.',
         ) +
           btn('restoreNow', 'Restore original', 'RotateCcw', 'primary full') +
           btn('close', 'Cancel', '', 'quiet full'),

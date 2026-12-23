@@ -79,3 +79,103 @@ test('Unexpected formats and oversized inputs fail before rendering', async () =
   await assert.rejects(renderDocument('pdf', 'a'.repeat(400001)), /valid draft/);
   await assert.rejects(renderDocument('pdf', '\n'.repeat(20001)), /Too many lines/);
 });
+
+function formattedDraft() {
+  const phrases = [
+    ['h1', 'Downstream'],
+    ['p', 'Hear it now.'],
+    ['bullet', 'A lantern'],
+    ['bullet', 'A coat'],
+    ['h2', 'Arrival'],
+    ['number', 'Wait for the bells'],
+    ['number', 'Take the ferry'],
+    ['quote', 'Keep moving'],
+    ['h3', 'Sunrise'],
+    ['number', 'Leave now'],
+  ];
+  let text = '';
+  const blocks = [];
+  for (const [kind, words] of phrases) {
+    if (text) text += '\n';
+    if (kind !== 'p') blocks.push({ kind, start: text.length });
+    text += words;
+  }
+  const span = (kind, word) => ({ kind, start: text.indexOf(word), end: text.indexOf(word) + word.length });
+  const marks = [span('bold', 'Hear it'), span('italic', 'it now')];
+  return { text, formatting: { blocks, marks } };
+}
+
+test('Word saves native headings, emphasis, quote style, and distinct numbered lists', async (t) => {
+  const { text, formatting } = formattedDraft();
+  const bytes = await renderDocument('docx', text, formatting);
+  const parts = unzipSync(bytes);
+  for (const part of Object.values(parts)) new SaxesParser({ xmlns: true }).write(strFromU8(part)).close();
+  const body = strFromU8(parts['word/document.xml']);
+  const definitions = strFromU8(parts['word/styles.xml']);
+  const numbering = strFromU8(parts['word/numbering.xml']);
+  const rels = strFromU8(parts['word/_rels/document.xml.rels']);
+  for (const style of ['Heading1', 'Heading2', 'Heading3', 'Quote', 'ListParagraph']) {
+    assert(body.includes('<w:pStyle w:val="' + style + '"/>'));
+    assert(definitions.includes('w:styleId="' + style + '"'));
+  }
+  assert.match(rels, /Target="styles.xml"/);
+  assert.match(rels, /Target="numbering.xml"/);
+  assert.match(body, /<w:b\/><w:bCs\/><w:i\/><w:iCs\/><\/w:rPr><w:t xml:space="preserve">it<\/w:t>/);
+  assert.match(numbering, /<w:numFmt w:val="bullet"/);
+  assert.match(numbering, /<w:numFmt w:val="decimal"/);
+  assert.deepEqual(
+    [...body.matchAll(/<w:numId w:val="(\d+)"/g)].map((m) => Number(m[1])),
+    [1, 1, 2, 2, 3],
+  );
+  assert.equal((numbering.match(/<w:startOverride w:val="1"/g) || []).length, 2);
+  const dir = await fs.mkdtemp(path.join(tmpdir(), 'tern-word-styles-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'Downstream.docx');
+  await fs.writeFile(file, bytes);
+  // The text importer separates Word paragraphs with an empty line.
+  assert.equal((await readDocument(file)).text, text.replaceAll('\n', '\n\n'));
+});
+
+test('Markdown serializes all paragraph styles and overlapping marks. Plain text omits them.', async () => {
+  const { text, formatting } = formattedDraft();
+  const md = await renderDocument('md', text, formatting);
+  assert.equal(
+    md.toString(),
+    [
+      '# Downstream',
+      '**Hear** ***it*** *now*.',
+      '- A lantern\n- A coat',
+      '## Arrival',
+      '1. Wait for the bells\n2. Take the ferry',
+      '> Keep moving',
+      '### Sunrise',
+      '1. Leave now',
+    ].join('\n\n'),
+  );
+  assert.equal((await renderDocument('txt', text, formatting)).toString(), text);
+  assert.equal((await renderDocument('md', sample, { blocks: [], marks: [] })).toString(), sample);
+});
+
+test('Markdown keeps literal markup inert, Unicode marks aligned and distinct adjacent styles intact', async () => {
+  const text = '🌊 **literal** <img>\n1. Keep this\n# First\nAbeam';
+  const start = text.lastIndexOf('Abeam');
+  const formatting = {
+    blocks: [{ kind: 'h1', start: 0 }],
+    marks: [
+      { kind: 'italic', start: 0, end: 2 },
+      { kind: 'bold', start, end: start + 1 },
+      { kind: 'italic', start: start + 1, end: text.length },
+    ],
+  };
+  const md = (await renderDocument('md', text, formatting)).toString();
+  assert.equal(
+    md,
+    '# *🌊* \\*\\*literal\\*\\* \\<img\\>\n\n1\\. Keep this\n\n\\# First\n\n<strong>A</strong><em>beam</em>',
+  );
+});
+
+test('A malformed style cannot become a document element or a print tag', async () => {
+  const bad = { blocks: [{ kind: 'script', start: 0 }], marks: [] };
+  for (const format of ['docx', 'md', 'pdf'])
+    await assert.rejects(renderDocument(format, 'Body', bad), /paragraph style/);
+});

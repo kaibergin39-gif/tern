@@ -4,13 +4,20 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'none'; style-src 'sha256-D9KNE8ac1qPgES2/fnDh47bPkG0xahqfCmOOfDsOLyQ='; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'none'; style-src 'sha256-kIK9QvVw0Omhpv975JnWYYpSAG66gH+8ohMaNXuewn4='; font-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <title>Tern</title>
     <style>
       @font-face {
         font-family: Newsreader;
         src: url(../ui/news.woff2);
+        font-weight: 200 800;
+      }
+      @font-face {
+        font-family: Newsreader;
+        src: url(../ui/italic.woff2);
+        font-style: italic;
+        font-weight: 200 800;
       }
       @page {
         size: A4;
@@ -26,6 +33,44 @@
         unicode-bidi: plaintext;
         widows: 2;
         orphans: 2;
+      }
+      p, ul, ol, blockquote, h1, h2, h3 {
+        margin: 0;
+      }
+      strong {
+        font-weight: 700;
+      }
+      h1, h2, h3 {
+        break-after: avoid;
+        margin-block: 0.8em 0.4em;
+        font-weight: 650;
+        line-height: 1.24;
+      }
+      h1 {
+        font-size: 22pt;
+      }
+      h2 {
+        font-size: 18pt;
+      }
+      h3 {
+        font-size: 15pt;
+      }
+      body > :first-child {
+        margin-top: 0;
+      }
+      ul, ol {
+        padding-left: 2em;
+      }
+      ul {
+        list-style-type: "• ";
+      }
+      li {
+        padding-left: 0.25em;
+      }
+      blockquote {
+        margin-inline: 0.5em 1em;
+        padding-left: 1em;
+        border-left: 1.5pt solid #829e97;
       }
     </style>
   </head>

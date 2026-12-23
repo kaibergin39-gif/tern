@@ -13,9 +13,9 @@ for (const key of ['userData', 'sessionData', 'crashDumps']) app.setPath(key, di
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
 
-async function pdf(name, text) {
+async function pdf(name, text, formatting) {
   const file = path.join(dir, name + '.pdf');
-  const bytes = await renderDocument('pdf', text);
+  const bytes = await renderDocument('pdf', text, formatting);
   assert.ok(Buffer.isBuffer(bytes));
   assert.equal(bytes.toString('ascii', 0, 5), '%PDF-');
   assert.equal(bytes.includes('file:///'), false);
@@ -44,6 +44,39 @@ app
     const other = await pdf('Second', 'A different page.');
     assert.equal((await readDocument(other)).text, 'A different page.');
     await pdf('Empty', '');
+    const lines = [
+      'The first ferry',
+      'The sky was pale and the water cold.',
+      'A low voice',
+      '“Come along now.”',
+      'A bag',
+      'A book',
+      'The plan',
+      'Walk home',
+      'Light the fire',
+      'One last thing',
+      literal,
+    ];
+    const text = lines.join('\n');
+    const kinds = ['h1', 'p', 'h2', 'quote', 'bullet', 'bullet', 'h3', 'number', 'number', 'number', 'p'];
+    const blocks = lines
+      .map((line, i) => ({ start: text.indexOf(line), kind: kinds[i] }))
+      .filter((b) => b.kind !== 'p');
+    const mark = (kind, word) => ({ kind, start: text.indexOf(word), end: text.indexOf(word) + word.length });
+    const marks = [
+      mark('bold', 'pale'),
+      mark('italic', 'cold'),
+      mark('italic', 'A book'),
+      mark('bold', 'Light the fire'),
+      mark('italic', 'Light the fire'),
+    ];
+    const styled = await pdf('Styled', text, { blocks, marks });
+    const prose = (await readDocument(styled)).text.replace(/\s+/gu, ' ');
+    for (const line of lines) assert(prose.includes(line), line + ' missing from ' + prose);
+    assert.match(prose, /1\.\s*Walk home/);
+    assert.match(prose, /3\.\s*One last thing/);
+    assert.match(prose, /•\s*A bag/);
+    console.log('PASS formatted PDF text, bullets, sequential numbers, isolated markup and cleanup');
     console.log('PASS PDF generation, multi-page text, inert markup, independent drafts and cleanup');
     app.quit();
   })

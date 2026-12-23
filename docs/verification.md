@@ -1,4 +1,4 @@
-# Tern 2.7 verification
+# Tern 2.8 verification
 
 **Status — Apple silicon preview.** The app was assembled and tested on Linux x86-64. It has ad hoc code signatures. No Apple Developer ID signing or notarisation was performed. A native device test is required before calling this a production release.
 
@@ -6,24 +6,27 @@
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
-| Node 24 test suite | 224 passed, 0 skipped | Proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
+| Node 24 test suite | 236 passed, 0 skipped | Formatting, style range updates, proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
 | Python worker tests | 6 passed, 0 skipped | Mask boundaries, example size and input checks, pressure guard, restricted paths, real 4-bit MLX updates and adapter reload on a small synthetic Qwen3 |
 | Offline English proofreading | Passed | Linux Electron with the bundled Harper worker. Checked selected text and a complete draft, all three suggestion categories, spelling preference, applying or skipping edits, comment anchors, undo and redo. Worker tests also covered Unicode spans, long documents, cancellation and all four dialects. |
+| Rich text editing | Passed | Linux Electron with native file choices stubbed. Checked typing, inline emphasis, three heading levels, quotes, list continuation and exit, clearing, undo and redo, proofreading styled words and reopening the draft. Verified a format-only change updates the Save indicator, Markdown syntax, Word styles, numbering and PDF list markers. |
 | Save and Save As | Passed | Linux Electron with native file choices stubbed. Opened all four real formats in Tern’s importer. Verified the current draft body, exclusion of comments, cancellation, per-draft destinations across reload, repeat saves, external changes and a 960 × 620 window. Node tests cover links, errors, changed files, cleanup and concurrent access. |
 | PDF printing | Passed | Separate Electron printing view. Checked page boundaries, markup handling, two different files in succession, cleanup and absence of file paths in the document. |
 | Project workspace | Passed | Linux Electron with the native file chooser stubbed. Created two projects, imported a Markdown file, checked duplicate handling, attached an excerpt, checked prompt isolation and saved model and instruction choices after reload. Moved files and drafts, renamed and deleted projects, checked original file contents and separate training documents. |
-| Desktop writing and revisions | Passed | Real Qwen3 4B GGUF on Linux. Upgraded a V1 library, rewrote a selected passage, checked anchored comments, reloaded and saved the draft to plain text. The 1.7B generation, editorial review and V2 Markdown upgrade runs were checked in 2.6. |
+| Desktop writing and revisions | Passed | Real Qwen3 4B GGUF on Linux. Upgraded a V1 library, rewrote the second occurrence of a bold passage, checked anchored comments and emphasis, reloaded and saved the draft to plain text. The 1.7B generation, editorial review and V2 Markdown upgrade runs were checked in 2.6. |
 | Desktop training interface | Passed | Linux Electron, real renderer and host IPC, real persistence, fixture model process. Exercised blind voting, saving a version, selecting it independently of instructions across drafts, reload, review and switching back to a base model. |
-| npm audit --omit=dev | No known advisories reported | Covers the production npm dependency graph only. |
-| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 82 packaged files with source. No model or user library is in the archive. |
+| npm audit | No known advisories reported | Checked both the production dependencies alone and the full npm graph including the editor build tools. |
+| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 87 packaged files with source. No model or user library is in the archive. |
 
 All tests used synthetic or fictional material. The Linux Electron runs used the headless test runner with OS sandboxing disabled for that process. The build keeps renderer sandboxing, context isolation, no Node bridge beyond the explicit preload methods, a restrictive content security policy, and denied renderer networking. OS isolation still needs verification on macOS. No test establishes absence of security issues.
 
 ## Model and efficiency checks
 
-In a Linux test with synthetic prose, the proofreader found a typo near the end of 399,938 characters in about 7.3 seconds. A separate 400,000-character document test recovered the manuscript in Word format using python-docx. All 82,464 words matched pdftotext extraction across 150 PDF pages. These are individual checks on Linux. Results on macOS may differ.
+A 399,810-character synthetic manuscript used 1,967 styled paragraphs and 5,146 emphasis ranges. All 70,226 words matched after extraction from Word with python-docx, Markdown with Pandoc CommonMark and 195 PDF pages with pdftotext, excluding generated list markers. The checks included inspecting styles in Word XML and a rendered PDF page. Apple Pages and Microsoft Word still need a native display check.
 
-The small numerical test was rerun for 2.7. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
+In a previous Linux test with synthetic prose, the proofreader found a typo near the end of 399,938 characters in about 7.3 seconds. A separate 400,000-character document test recovered the manuscript in Word format using python-docx. All 82,464 words matched pdftotext extraction across 150 PDF pages. These are individual checks on Linux. Results on macOS may differ.
+
+The small numerical test was rerun for 2.8. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
 
 - The installer checks covered the pinned runtime and 40 distribution wheel hashes and reconstructed the Apple silicon runtime files on Linux. Prompt token sequences matched the two pinned Qwen3 templates for three conversation structures each.
 
@@ -46,6 +49,7 @@ Run npm ci with the options in the README and then npm test. With the verified M
 
 ```sh
 python3 -I -B test/worker_test.py
+electron scripts/formatting-test.cjs
 electron scripts/draft-tools-test.cjs
 electron scripts/pdf-desktop-test.cjs
 electron scripts/project-desktop-test.cjs

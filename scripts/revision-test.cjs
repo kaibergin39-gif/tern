@@ -99,6 +99,11 @@ async function test(win) {
   await click('pj-open:' + read().project);
   assert.equal(draft().projectId, read().project);
   await select(prefix.length, prefix.length + passage.length);
+  await click('fmt:bold');
+  const styles = draft().formatting;
+  assert.deepEqual(styles.marks, [
+    { start: prefix.length, end: prefix.length + passage.length, kind: 'bold' },
+  ]);
   await click('comment');
   await js("document.getElementById('commentBody').focus()");
   await web.insertText(instruction);
@@ -128,6 +133,10 @@ async function test(win) {
   const revision = draft();
   assert.equal(revision.review.original, original);
   assert.deepEqual(revision.review.originalComments, [anchor]);
+  assert.deepEqual(revision.review.originalFormatting, styles);
+  assert.deepEqual(revision.formatting.marks, [
+    { start: prefix.length, end: revision.text.length - suffix.length, kind: 'bold' },
+  ]);
   assert.equal(revision.review.start, prefix.length);
   assert.equal(revision.review.end, prefix.length + passage.length);
   assert(revision.text.startsWith(prefix) && revision.text.endsWith(suffix));
@@ -149,6 +158,20 @@ async function test(win) {
   await loaded;
   await click('pj-open:' + read().project);
   await until('working copy restored', async () => (await editor()) === working);
+  assert.equal(draft().formatting.marks[0].start, intro.length + prefix.length);
+  assert.equal(
+    await js("document.querySelector('#draft strong')?.textContent"),
+    revision.text.slice(prefix.length, -suffix.length),
+  );
+  await click('discard');
+  await click('restoreNow');
+  await until('original styles restored', () => !draft().review && draft().text === original);
+  assert.deepEqual(draft().formatting, styles);
+  assert.deepEqual(draft().comments, [anchor]);
+  await click('undo');
+  await until('working copy after undo', () => draft().review && draft().text === working);
+  assert.equal(draft().formatting.marks[0].start, intro.length + prefix.length);
+  console.log('PASS restore original formatting and undo restore');
   await click('accept');
   await until('review closed', () => !draft().review);
   assert.equal(draft().text, working);

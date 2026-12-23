@@ -125,8 +125,7 @@
   margin-top: 24px;
 }
 .writer .canvas #draft,
-.writer .canvas #draft:focus,
-#mirror {
+.writer .canvas #draft:focus {
   display: block;
   width: 100%;
   margin: 0;
@@ -156,29 +155,19 @@
   background: #a9d8cb;
   color: #122f2b;
 }
-.writer .canvas #draft::placeholder {
-  color: #83918c;
-}
-#mirror {
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  color: transparent;
-}
-#mirror::highlight(added) {
+#draft::highlight(added) {
   background: #d7efe5;
   text-decoration: underline #62a78b;
 }
-#mirror::highlight(marked) {
+#draft::highlight(marked) {
   background: #ffefc6;
   text-decoration: underline #e4ad43;
 }
-#mirror::highlight(current) {
+#draft::highlight(current) {
   background: #ffe5a2;
   text-decoration: underline #da942c;
 }
-#mirror::highlight(chosen) {
+#draft::highlight(chosen) {
   background: #c9e6db;
 }
 .pin {
@@ -956,7 +945,6 @@ button.quote:hover {
     margin: 17px 0;
   }
   .writer .canvas #draft,
-  #mirror,
   .writer .canvas #draft:focus {
     font-size: 19px;
   }
@@ -1004,8 +992,8 @@ button.quote:hover {
 .writer.focused .pin {
   display: none;
 }
-.writer.focused #mirror::highlight(current),
-.writer.focused #mirror::highlight(marked) {
+.writer.focused #draft::highlight(current),
+.writer.focused #draft::highlight(marked) {
   background: transparent;
   text-decoration: none;
 }

@@ -311,3 +311,33 @@ test('moving an output directory during long rendering leaves the original intac
   );
   assert.equal(read(path.join(moved, 'notes.md')), 'md A slow dawn.');
 });
+
+test('Draft files remember style-only edits for rich documents, keep TXT plain and preserve prior fingerprints', async (t) => {
+  const { dir, folder, files, draft } = fixture(t);
+  const styles = { blocks: [{ start: 0, kind: 'h2' }], marks: [{ start: 2, end: 6, kind: 'italic' }] };
+  const readInfo = () => new DraftFiles(folder).info(draft);
+  for (const format of ['docx', 'md', 'pdf', 'txt']) {
+    const target = path.join(dir, 'copy.' + format);
+    delete draft.formatting;
+    await files.save(draft, format, () => target, render);
+    assert.equal(readInfo().changed, false);
+    draft.formatting = { blocks: [], marks: [] };
+    assert.equal(readInfo().changed, false);
+    draft.formatting = structuredClone(styles);
+    assert.equal(readInfo().changed, format !== 'txt');
+    let calls = 0;
+    await files.save(draft, null, never, async (type, text, formatting) => {
+      assert.equal(type, format);
+      assert.equal(text, draft.text);
+      assert.deepEqual(formatting, styles);
+      calls++;
+      return Buffer.from('new copy');
+    });
+    assert.equal(calls, 1);
+    assert.equal(readInfo().changed, false);
+    draft.formatting.marks[0].kind = 'bold';
+    assert.equal(readInfo().changed, format !== 'txt');
+    delete draft.formatting;
+    assert.equal(readInfo().changed, format !== 'txt');
+  }
+});
