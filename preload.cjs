@@ -25,6 +25,7 @@ for (const method of [
   'sources',
   'write',
   'import',
+  'previewMarkdown',
   'export',
   'saveDocument',
   'fileInfo',

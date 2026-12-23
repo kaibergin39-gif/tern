@@ -13,7 +13,7 @@ const { Proofreader } = require('./lib/proofread.cjs');
 const { VoiceSetup } = require('./lib/setup.cjs');
 const { ModelFiles, catalog } = require('./lib/model.cjs');
 const { Writer } = require('./lib/engine.cjs');
-const { extensions, readDocument } = require('./lib/import.cjs');
+const { extensions, readDocument, parseStoredMarkdown } = require('./lib/import.cjs');
 const { analyze, buildPrompt } = require('./lib/voice.cjs');
 
 app.setName('Tern');
@@ -297,12 +297,20 @@ function wire() {
     const { request, modelId, owner, item } = training.route(input);
     return item ? training.write(owner, item, request) : generate(modelId, request);
   });
-  handle('import', async () => {
+  handle('previewMarkdown', async (id) => {
+    const state = store.read();
+    const file = state?.projects?.find((p) => p.id === state.project)?.files.find((f) => f.id === id);
+    if (!file || file.styledImport || !['MD', 'MARKDOWN'].includes(file.type))
+      throw Error('Open a Markdown file in the current project.');
+    return parseStoredMarkdown(file.text);
+  });
+  handle('import', async (destination) => {
+    const project = destination === 'project';
     if (opening) return [];
     opening = true;
     try {
       const { filePaths, canceled } = await dialog.showOpenDialog(win, {
-        title: 'Add your writing',
+        title: project ? 'Attach project files' : 'Add your writing',
         properties: ['openFile', 'multiSelections'],
         filters: [{ name: 'Writing', extensions }],
       });
@@ -311,7 +319,10 @@ function wire() {
       const results = [];
       for (const file of filePaths) {
         try {
-          results.push({ ...(await readDocument(file)), type: path.extname(file).slice(1).toUpperCase() });
+          results.push({
+            ...(await readDocument(file, { project })),
+            type: path.extname(file).slice(1).toUpperCase(),
+          });
         } catch (error) {
           results.push({ title: path.basename(file), error: error.message });
         }

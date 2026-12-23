@@ -1,4 +1,4 @@
-Tern 2.8 for Apple silicon  •  Format and save your writing
+Tern 2.9 for Apple silicon  •  Edit Word and Markdown documents
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
@@ -15,9 +15,17 @@ GGUF from its Contents/Resources folder.
 
 2. Open Tern. Create a project, continue the last draft or choose another
    project. Pre-project drafts go into My writing. In Project files,
-   add drafts and attach documents. Tern copies their text. The originals
-   stay untouched. To give Tern a passage, open the file and choose Use as
-   reference. Saved excerpts stay in the draft even after a file is removed.
+   choose Attach files and select your Word (.docx) or Markdown file.
+   Click its name to preview the formatting, then choose Open in Write.
+   Edits are saved to a separate draft. The original stays untouched.
+   Open the file again and choose Continue in Write to resume your edits.
+   New copy starts again from the attachment. Use as reference gives an
+   existing draft an excerpt instead.
+
+   Check the preview for complex layouts. Images, tables, footnotes and
+   some styles may be omitted or simplified. Save to a new file. If you
+   attached a Word file in Tern 2.8 or earlier, attach it again to import
+   its formatting. Tern can recover styles from earlier Markdown copies.
 
 3. Start writing immediately. For AI help use Settings → Manage writing models
    to import or download a supported GGUF. Tern can reuse installed models.
@@ -26,8 +34,9 @@ GGUF from its Contents/Resources folder.
    The ZIP contains no model weights or personal data.
 
    Use the bar above the page for headings, bold (Command B), italics
-   (Command I), lists and quotes. Press Return on an empty list item to end
-   the list. Clear formatting removes styling from your selection.
+   (Command I), underline (Command U), strikethrough, lists and quotes.
+   Press Return on an empty list item to end the list. Clear formatting
+   removes styling from your selection.
 
 4. Click Proofread to check English spelling, grammar and punctuation.
    Select a passage first to check just those words. Choose a spelling
@@ -38,9 +47,10 @@ GGUF from its Contents/Resources folder.
    Command S. Choose Word (.docx), Markdown (.md), plain text (.txt) or PDF.
    Next time Command S updates that file. Shift Command S opens Save As
    for another name, folder or format. Only the draft body is included.
-   Word, Markdown and PDF keep the formatting you apply in Write. Plain
-   text saves just the words and line breaks. To include a title on the
-   page, type it in the draft and choose Heading 1.
+   Use Word or PDF to keep Word fonts and spacing. Markdown preserves
+   headings, emphasis, lists and quotes. Plain text saves just the words
+   and line breaks. To include a title on the page, type it in the draft
+   and choose Heading 1.
    Comments and notes stay in Tern. Use a local folder for private work.
    Changes in other apps do not sync back. Save As asks you to choose
    a destination again if the last file moved or changed.

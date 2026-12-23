@@ -264,7 +264,7 @@ function welcome() {
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 2.8</span><span>' +
+    '<span class="demo"><i></i> Tern 2.9</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -641,7 +641,7 @@ function settings() {
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 2.8 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    'Tern 2.9 · ' + device.chip + ' · ' + device.memory + ' GB memory',
     modelCard() +
       '<div class="paper setlist">' +
       row(
@@ -674,7 +674,15 @@ function settings() {
       '</div>',
   );
 }
-function newDraft(text = '', voice = '', title = '', prompt = '', reference = '', inherit = null) {
+function newDraft(
+  text = '',
+  voice = '',
+  title = '',
+  prompt = '',
+  reference = '',
+  inherit = null,
+  attachment = null,
+) {
   if (!projects.current()) {
     // The sample tour and pre-project onboarding can finish before the first project exists.
     if (db.projects.length) return projects.chooser();
@@ -700,6 +708,8 @@ function newDraft(text = '', voice = '', title = '', prompt = '', reference = ''
     craft: true,
     editorial: true,
   };
+  if (attachment?.formatting) d.formatting = structuredClone(attachment.formatting);
+  if (attachment?.source) attachment.source.draftId = id;
   db.drafts.unshift(d);
   db.active = projects.current().active = id;
   projects.current().updated = Date.now();
@@ -1165,6 +1175,7 @@ async function act(key) {
       );
     case 'confirmDelete':
       histories.delete(d.id);
+      projectState.unlink(projects.current(), d.id);
       db.drafts = db.drafts.filter((x) => x !== d);
       db.active = projects.current().active = projects.drafts()[0]?.id || null;
       changed();

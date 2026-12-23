@@ -34,3 +34,7 @@ https://github.com/Automattic/harper
 
 Tern's writing editor includes ProseMirror and orderedmap. The relevant
 MIT licence texts and version numbers are in editor-licenses.txt.
+
+Tern uses markdown-it for local Markdown project imports. Its MIT licence
+and the licences for its dependencies are included with the packages in
+node_modules inside the app.

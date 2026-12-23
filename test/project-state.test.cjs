@@ -261,3 +261,41 @@ test('failed project backup leaves both the previous file and an existing backup
   store.write(state);
   assert.equal(fs.readFileSync(store.projectBackup, 'utf8'), 'prior backup');
 });
+
+test('Styled attachments can resume only their own project’s draft and unlink without losing the source', (t) => {
+  const { unlink, sameAttachment } = require('../ui/project-state.js');
+  const db = library(),
+    project = db.projects[1],
+    file = project.files[0];
+  Object.assign(file, {
+    type: 'DOCX',
+    styledImport: true,
+    draftId: 'first',
+    formatting: {
+      blocks: [{ kind: 'h1', start: 0 }],
+      marks: [{ kind: 'italic', start: 1, end: 3 }],
+    },
+  });
+  const store = temporary(t);
+  store.write(db);
+  assert.deepEqual(store.read().projects[1].files[0], file);
+  for (const change of [
+    { draftId: 'second' },
+    { draftId: 'missing' },
+    { styledImport: 'yes' },
+    { simplified: 'true' },
+    { formatting: { blocks: [], marks: [{ kind: 'bold', start: 0, end: 10 }] } },
+  ]) {
+    const bad = structuredClone(db);
+    Object.assign(bad.projects[1].files[0], change);
+    assert.throws(() => validate(bad));
+  }
+  assert(sameAttachment(file, { ...file, title: 'New name' }));
+  assert(!sameAttachment(file, { ...file, type: 'MD' }));
+  assert(!sameAttachment(file, { ...file, formatting: undefined }));
+  const expected = structuredClone(file);
+  delete expected.draftId;
+  unlink(project, 'first');
+  assert.deepEqual(file, expected);
+  assert.equal(validate(db), db);
+});

@@ -5,6 +5,7 @@
 const manuscript = (() => {
   const {
     Schema,
+    DOMSerializer,
     Fragment,
     Slice,
     EditorState,
@@ -19,13 +20,29 @@ const manuscript = (() => {
     h1: 'Heading 1',
     h2: 'Heading 2',
     h3: 'Heading 3',
+    h4: 'Heading 4',
+    h5: 'Heading 5',
+    h6: 'Heading 6',
     bullet: 'Bulleted list',
     number: 'Numbered list',
     quote: 'Block quote',
   };
-  const tags = { p: 'p', h1: 'h1', h2: 'h2', h3: 'h3', bullet: 'p', number: 'p', quote: 'blockquote' };
+  const tags = {
+    p: 'p',
+    h1: 'h1',
+    h2: 'h2',
+    h3: 'h3',
+    h4: 'h4',
+    h5: 'h5',
+    h6: 'h6',
+    bullet: 'p',
+    number: 'p',
+    quote: 'blockquote',
+  };
   const artwork = {
     bold: '<path stroke-width="2.8" d="M6 4h7a4 4 0 0 1 0 8H6zM6 12h8a4 4 0 0 1 0 8H6z"/>',
+    underline: '<path d="M6 4v7a6 6 0 0 0 12 0V4M4 21h16"/>',
+    strike: '<path d="M17 6c-1-2-3-3-6-3-4 0-6 3-4 6M4 12h16M16 12c5 4 1 9-4 9-3 0-5-1-6-3"/>',
     italic: '<path stroke-width="2.3" d="M11 4h9M4 20h9M15 4 9 20"/>',
     bullet: '<path d="M9 5h12M9 12h12M9 19h12"/><path stroke-width="3.1" d="M3 5h.2M3 12h.2M3 19h.2"/>',
     number: '<path d="M10 5h11M10 12h11M10 19h11M3 4l1.5-1v6m-2 0h4M2.5 15a2 2 0 0 1 4 0c0 1-1 2-4 5h4"/>',
@@ -33,19 +50,37 @@ const manuscript = (() => {
     clear: '<path d="M5 5h14M13 5 8 19M4 19h7M15 15l6 6M15 21l6-6"/>',
   };
   Object.assign(icons, artwork);
+  function pastedStyle(el, name) {
+    try {
+      const value = JSON.parse(el.dataset[name] || 'null');
+      if (TernFormat.allowed(name, value)) return value;
+    } catch {
+      /* Treat malformed clipboard metadata as plain text. */
+    }
+    return null;
+  }
   const schema = new Schema({
     nodes: {
       doc: { content: 'line+' },
       line: {
         content: 'text*',
         group: 'block',
-        attrs: { kind: { default: 'p' } },
+        attrs: { kind: { default: 'p' }, layout: { default: null } },
         parseDOM: Object.keys(labels)
-          .map((kind) => ({ tag: tags[kind] + '[data-kind="' + kind + '"]', attrs: { kind } }))
+          .map((kind) => ({
+            tag: tags[kind] + '[data-kind="' + kind + '"]',
+            getAttrs: (el) => ({ kind, layout: pastedStyle(el, 'layout') }),
+          }))
           .concat([{ tag: 'p' }, { tag: 'div' }]),
         toDOM(node) {
-          const kind = node.attrs.kind;
-          return [tags[kind], { 'data-kind': kind }, 0];
+          const { kind, layout } = node.attrs;
+          const dom = document.createElement(tags[kind]);
+          dom.dataset.kind = kind;
+          if (layout) {
+            dom.dataset.layout = JSON.stringify(layout);
+            TernFormat.display(dom, layout);
+          }
+          return { dom, contentDOM: dom };
         },
       },
       text: { group: 'inline' },
@@ -53,6 +88,26 @@ const manuscript = (() => {
     marks: {
       bold: { parseDOM: [{ tag: 'strong' }, { tag: 'b' }], toDOM: () => ['strong', 0] },
       italic: { parseDOM: [{ tag: 'em' }, { tag: 'i' }], toDOM: () => ['em', 0] },
+      underline: { parseDOM: [{ tag: 'u' }], toDOM: () => ['u', 0] },
+      strike: { parseDOM: [{ tag: 's' }, { tag: 'del' }], toDOM: () => ['s', 0] },
+      type: {
+        attrs: { type: {} },
+        parseDOM: [
+          {
+            tag: 'span[data-type]',
+            getAttrs(el) {
+              const type = pastedStyle(el, 'type');
+              return type ? { type } : false;
+            },
+          },
+        ],
+        toDOM(mark) {
+          const dom = document.createElement('span');
+          dom.dataset.type = JSON.stringify(mark.attrs.type);
+          TernFormat.display(dom, null, mark.attrs.type);
+          return { dom, contentDOM: dom };
+        },
+      },
     },
   });
   const kinds = Object.keys(labels);
@@ -80,6 +135,8 @@ const manuscript = (() => {
       '</div><i></i>' +
       action('bold', 'Bold (⌘B)') +
       action('italic', 'Italic (⌘I)') +
+      action('underline', 'Underline (⌘U)') +
+      action('strike', 'Strikethrough') +
       '<i></i>' +
       action('bullet', 'Bulleted list') +
       action('number', 'Numbered list') +
@@ -94,15 +151,15 @@ const manuscript = (() => {
     return schema.node(
       'doc',
       null,
-      TernFormat.lines(text, formatting).map(({ kind, runs }) =>
+      TernFormat.lines(text, formatting).map(({ kind, runs, layout }) =>
         schema.node(
           'line',
-          { kind },
+          { kind, layout },
           runs.map((run) =>
-            schema.text(
-              run.text,
-              ['bold', 'italic'].filter((style) => run[style]).map((style) => schema.mark(style)),
-            ),
+            schema.text(run.text, [
+              ...TernFormat.markKinds.filter((style) => run[style]).map((style) => schema.mark(style)),
+              ...(run.type ? [schema.mark('type', { type: run.type })] : []),
+            ]),
           ),
         ),
       ),
@@ -121,16 +178,22 @@ const manuscript = (() => {
         kind = node.attrs.kind;
       starts.push(start);
       lines.push(node.textContent);
-      if (kind !== 'p') blocks.push({ start, kind });
+      const layout = node.attrs.layout;
+      if (kind !== 'p' || layout) blocks.push({ start, kind, ...(layout && { layout }) });
       const last = {};
       node.forEach((child, at) => {
         for (const mark of child.marks) {
           const style = mark.type.name,
             from = start + at,
             end = from + child.nodeSize;
-          if (last[style]?.end === from) last[style].end = end;
+          const type = mark.attrs.type;
+          if (
+            last[style]?.end === from &&
+            (!type || JSON.stringify(type) === JSON.stringify(last[style].type))
+          )
+            last[style].end = end;
           else {
-            const span = { start: from, end, kind: style };
+            const span = { start: from, end, kind: style, ...(type && { type }) };
             marks.push(span);
             last[style] = span;
           }
@@ -204,7 +267,9 @@ const manuscript = (() => {
     const tr = state.tr;
     for (let i = first; i <= last; i++) {
       const pos = cache.starts[i] + i;
-      if (state.doc.child(i).attrs.kind !== kind) tr.setNodeMarkup(pos, undefined, { kind });
+      const attrs = state.doc.child(i).attrs;
+      if (attrs.kind !== kind || (clear && attrs.layout))
+        tr.setNodeMarkup(pos, undefined, { kind, layout: clear ? null : attrs.layout });
     }
     if (clear) {
       const { from, to, empty } = state.selection;
@@ -217,7 +282,7 @@ const manuscript = (() => {
   function format(key, toggle = true) {
     if (!view || busy || dlg.open) return;
     ed.hideBar = false;
-    if (key === 'bold' || key === 'italic') toggleMark(schema.marks[key])(view.state, view.dispatch);
+    if (TernFormat.markKinds.includes(key)) toggleMark(schema.marks[key])(view.state, view.dispatch);
     else if (key === 'clear') setBlock('p', true);
     else if (kinds.includes(key)) setBlock(toggle && styleAt(view.state) === key ? 'p' : key);
     view.focus();
@@ -225,7 +290,10 @@ const manuscript = (() => {
   }
   const split = splitBlockAs((node, atEnd) => ({
     type: node.type,
-    attrs: { kind: atEnd && !['bullet', 'number'].includes(node.attrs.kind) ? 'p' : node.attrs.kind },
+    attrs: {
+      kind: atEnd && !['bullet', 'number'].includes(node.attrs.kind) ? 'p' : node.attrs.kind,
+      layout: atEnd && /^h[1-6]$/.test(node.attrs.kind) ? null : node.attrs.layout,
+    },
   }));
   function keys(v, event) {
     if (event.isComposing || v.composing) return false;
@@ -233,11 +301,11 @@ const manuscript = (() => {
       { $from, empty } = state.selection;
     const key = event.key,
       cmd = event.metaKey || event.ctrlKey;
-    if (cmd && !event.altKey && ['b', 'i'].includes(key.toLowerCase())) {
-      format(key.toLowerCase() === 'b' ? 'bold' : 'italic');
+    if (cmd && !event.altKey && ['b', 'i', 'u'].includes(key.toLowerCase())) {
+      format({ b: 'bold', i: 'italic', u: 'underline' }[key.toLowerCase()]);
       return true;
     }
-    if (cmd && event.altKey && /^Digit[0-3]$/.test(event.code)) {
+    if (cmd && event.altKey && /^Digit[0-6]$/.test(event.code)) {
       format(kinds[Number(event.code.at(-1))], false);
       return true;
     }
@@ -392,5 +460,10 @@ const manuscript = (() => {
     $('#blockStyle').onchange = (e) => format(e.target.value, false);
     paint();
   }
-  return { mount, toolbar, destroy, bounds, format, replace };
+  // A read-only preview uses the same schema as Write. Never inject
+  // markup supplied by a document into the project dialog.
+  function preview({ text, formatting }) {
+    return DOMSerializer.fromSchema(schema).serializeFragment(build(text, formatting).content);
+  }
+  return { mount, toolbar, destroy, bounds, format, replace, preview };
 })();

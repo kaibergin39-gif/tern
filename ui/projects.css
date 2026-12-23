@@ -250,18 +250,48 @@ dialog.pj-chooser #pj-search {
   background: #faeae3;
 }
 dialog.pj-reading {
-  width: min(660px, 94vw);
+  width: min(728px, 94vw);
+}
+dialog.pj-reading[open] {
+  display: flex;
+  flex-direction: column;
+}
+.pj-reading .pj-actions {
+  margin-top: 14px;
+}
+.pj-sourceMeta,
+.pj-where {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.pj-sourceMeta {
+  margin-top: 5px;
+}
+.pj-warning {
+  background: #fbefdb;
+  color: #774524;
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.42;
+  margin: 12px 0 0;
+  border-radius: 8px;
 }
 .pj-body {
   margin: 15px 0;
-  max-height: 48vh;
+  max-height: 52vh;
+  min-height: 100px;
+  user-select: text;
+  counter-reset: step;
   overflow: auto;
   font: 18px/1.6 var(--serif);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
   background: #fff;
-  padding: 21px;
+  padding: 23px 28px;
   border-radius: 9px;
 }
 .pj-picker {

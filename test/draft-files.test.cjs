@@ -341,3 +341,21 @@ test('Draft files remember style-only edits for rich documents, keep TXT plain a
     assert.equal(readInfo().changed, format !== 'txt');
   }
 });
+
+test('Word appearance changes affect saved-file fingerprints even when the words and spans match', async (t) => {
+  const { dir, folder, files, draft } = fixture(t);
+  const layout = { align: 'right' };
+  const type = { font: 'Georgia', size: 28 };
+  draft.formatting = {
+    blocks: [{ kind: 'p', start: 0, layout }],
+    marks: [{ kind: 'type', start: 0, end: 1, type }],
+  };
+  await files.save(draft, 'docx', () => path.join(dir, 'chapter.docx'), render);
+  const changed = () => new DraftFiles(folder).info(draft).changed;
+  assert.equal(changed(), false);
+  type.size = 34;
+  assert.equal(changed(), true);
+  type.size = 28;
+  layout.align = 'center';
+  assert.equal(changed(), true);
+});

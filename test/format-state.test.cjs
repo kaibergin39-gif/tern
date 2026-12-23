@@ -164,3 +164,54 @@ test('The library persists draft and review formatting and rejects invalid repla
   assert.throws(() => store.write(changed));
   assert.deepEqual(store.read().drafts[0], draft);
 });
+
+test('Word type and layout survive overlapping emphasis, corrections and inserted paragraphs', () => {
+  const type = { font: 'Georgia', size: 28, color: '223344' };
+  const layout = { align: 'center', line: 360, before: 120, firstLine: 360 };
+  const source = style(
+    [{ kind: 'p', start: 6, layout }],
+    [mark(6, 9, 'underline'), mark(6, 9, 'strike'), { ...mark(6, 15, 'type'), type }],
+  );
+  const after = fmt.remap(source, 'Night\nTeh quiet', 'Night\nThose quiet', [6, 9]);
+  const next = fmt.remap(after, 'Night\nThose quiet', 'Day\nNight\nThose quiet', [0, 0]);
+  const lines = fmt.lines('Day\nNight\nThose quiet', next);
+  assert.deepEqual(lines[2].layout, layout);
+  assert.deepEqual(lines[2].runs, [
+    { ...run('Those'), underline: true, strike: true, type },
+    { ...run(' quiet'), type },
+  ]);
+  const multi = style(
+    [],
+    ['ABCDEF', 'CCDDEE', '111111'].map((color, i) => ({
+      ...mark(i * 2, i * 2 + 2, 'type'),
+      type: { color },
+    })),
+  );
+  const changed = fmt.remap(multi, 'abcdef', 'abcd123ef', [4, 4]);
+  assert.deepEqual(
+    fmt.lines('abcd123ef', changed)[0].runs.map((r) => r.type?.color),
+    ['ABCDEF', 'CCDDEE', undefined, '111111'],
+  );
+});
+
+test('Word layout and type have a bounded vocabulary for storage, the editor and export', () => {
+  for (const type of [
+    { font: 'x"; url(test)' },
+    { size: 0 },
+    { size: 10000 },
+    { color: 'red' },
+    { color: 'ABDCXX' },
+    { style: 'anything' },
+    {},
+  ])
+    assert.throws(() => fmt.validate('abc', style([], [{ ...mark(0, 1, 'type'), type }])));
+  for (const layout of [
+    { align: 'url()' },
+    { line: 119 },
+    { before: -5 },
+    { firstLine: 1.2 },
+    { margin: '1pt' },
+    {},
+  ])
+    assert.throws(() => fmt.validate('abc', style([{ ...block(0, 'p'), layout }])));
+});

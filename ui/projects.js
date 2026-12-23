@@ -1,6 +1,6 @@
 'use strict';
 
-// A project owns its drafts and plain-text attachments. Files become part of a
+// A project owns its drafts and source attachments. Files become part of a
 // writing request only when the writer copies text into a draft's reference.
 const projects = (() => {
   const current = () => byId(db.projects, db.project);
@@ -116,8 +116,11 @@ const projects = (() => {
   function documentRow(item, isFile) {
     const name = isFile ? item.title : draftTitle(item);
     const info = [count(words(item.text), 'word')];
-    if (isFile) info.push(item.type);
-    else if (item.review) info.push('In review');
+    if (isFile) {
+      info.push(item.type);
+      if (item.draftId) info.push('Draft started');
+      else if (item.formatting) info.push('Formatted');
+    } else if (item.review) info.push('In review');
     else if (item.reference) info.push('Has reference');
     return (
       '<div class="pj-row">' +
@@ -162,7 +165,7 @@ const projects = (() => {
       (isFile
         ? '<p class="pj-hint">' +
           ico('LockKeyhole', 15) +
-          '<span>Only the text is copied. Attachments stay out of instructions and training. Choose an excerpt to share with a draft.</span></p>'
+          '<span>Open a file in Write to edit a copy. Your originals stay untouched. Attachments stay out of instructions and training.</span></p>'
         : '') +
       '</section>'
     );
@@ -284,17 +287,23 @@ const projects = (() => {
     busy = 'import';
     render();
     try {
-      const seen = new Set(p.files.map((item) => item.text));
-      for (const result of await api.import()) {
+      for (const result of await api.import('project')) {
         const title = result.title?.trim().slice(0, 512) || 'Untitled';
         const text = result.text || '';
+        const type = result.type?.slice(0, 64) || 'Imported text';
+        const attachment = { id: uid(), title, text, type };
+        if (['MD', 'MARKDOWN', 'DOCX'].includes(type)) {
+          attachment.styledImport = true;
+          if (result.formatting) attachment.formatting = result.formatting;
+          if (result.simplified) attachment.simplified = true;
+        }
         const reason =
           result.error ||
           (!text.trim()
             ? 'No readable text.'
             : text.length > 400000
               ? 'Longer than 400,000 characters.'
-              : seen.has(text)
+              : p.files.some((x) => projectState.sameAttachment(x, attachment))
                 ? 'Already in this project.'
                 : total + text.length > 8000000
                   ? 'Not enough space in the local library.'
@@ -303,10 +312,9 @@ const projects = (() => {
           failures.push('<p><b>' + esc(title) + '</b> · ' + esc(reason) + '</p>');
           continue;
         }
-        seen.add(text);
         total += text.length;
         added++;
-        p.files.push({ id: uid(), title, text, type: result.type?.slice(0, 64) || 'Imported text' });
+        p.files.push(attachment);
       }
       if (added) {
         touch(p);
@@ -322,6 +330,58 @@ const projects = (() => {
         '<div class="excerpt">' + failures.join('') + '</div>' + btn('close', 'Done', '', 'primary full'),
       );
     else if (added && !dirty) say(count(added, 'file') + ' attached to ' + p.name + '.');
+  }
+
+  // Libraries made before styled imports retain the original Markdown
+  // source. Preview a parsed copy without rewriting the existing attachment.
+  const legacyMarkdown = new WeakMap();
+  async function previewFile(item) {
+    if (!item) return;
+    if (!item.styledImport && ['MD', 'MARKDOWN'].includes(item.type) && !legacyMarkdown.has(item)) {
+      busy = 'import';
+      try {
+        legacyMarkdown.set(item, await api.previewMarkdown(item.id));
+      } catch {
+        legacyMarkdown.set(item, { text: item.text, simplified: true });
+      } finally {
+        busy = '';
+      }
+    }
+    const source = legacyMarkdown.get(item) || item;
+    const linked = item.draftId && draft(item.draftId);
+    const id = item.id;
+    const warning =
+      item.type === 'DOCX' && !item.styledImport
+        ? 'This file was attached as plain text in an earlier version. Attach the original Word file again to bring in its formatting.'
+        : source.simplified
+          ? item.type === 'DOCX'
+            ? 'Some Word features may look different or be missing, including images and table layouts. Check the preview and save edits to a new file.'
+            : 'Some Markdown features appear as text. Check the preview and save edits to a new file.'
+          : '';
+    modal(
+      item.title,
+      '<div class="pj-sourceMeta">' +
+        esc(item.type) +
+        ' · ' +
+        count(words(source.text), 'word') +
+        ' · Attachment preview</div>' +
+        (warning ? '<p class="pj-warning">' + esc(warning) + '</p>' : '') +
+        '<div class="pj-body pj-pageText" tabindex="0" dir="auto" aria-label="Attached document"></div>' +
+        '<p class="pj-where">' +
+        (linked
+          ? 'Continue your edits in <b>' + esc(draftTitle(linked)) + '</b> or start a fresh copy.'
+          : 'Your edits will be saved in a new draft. The original stays unchanged.') +
+        '</p>' +
+        '<div class="pj-actions">' +
+        ib('pj-edit-file:' + id, 'Manage file', 'MoreHorizontal') +
+        '<div class="pj-buttons">' +
+        (linked ? btn('pj-copy:' + id, 'New copy', 'FilePlus2', 'quiet small') : '') +
+        (drafts().length ? btn('pj-ref:' + id, 'Use as reference', 'Paperclip', 'outline small') : '') +
+        btn('pj-write:' + id, linked ? 'Continue in Write' : 'Open in Write', 'Pencil', 'primary small') +
+        '</div></div>',
+    );
+    dlg.className = 'pj-reading';
+    $('.pj-body').append(manuscript.preview(source));
   }
 
   function manageItem(item, isFile) {
@@ -349,13 +409,15 @@ const projects = (() => {
     const source = current();
     if (!target || target === source) return;
     if (isFile) {
-      if (target.files.some((x) => x.text === item.text)) {
+      if (target.files.some((x) => projectState.sameAttachment(x, item))) {
         $('#pj-destination').setCustomValidity('This file is already attached to that project.');
         return $('#pj-destination').reportValidity();
       }
+      delete item.draftId;
       source.files = source.files.filter((x) => x !== item);
       target.files.push(item);
     } else {
+      projectState.unlink(source, item.id);
       item.projectId = target.id;
       if (db.active === item.id) db.active = source.active = drafts()[0]?.id || null;
       target.active ||= item.id;
@@ -503,29 +565,22 @@ const projects = (() => {
         return removeProject(p);
       case 'pj-attach':
         return attach();
-      case 'pj-file': {
-        const item = file(arg);
-        modal(
-          item.title,
-          muted(count(words(item.text), 'word') + ' · Local copy of the text') +
-            '<div class="pj-body" tabindex="0" dir="auto">' +
-            esc(item.text) +
-            '</div>' +
-            '<div class="pj-actions">' +
-            ib('pj-edit-file:' + arg, 'Manage file', 'MoreHorizontal') +
-            '<div class="pj-buttons">' +
-            btn('pj-copy:' + arg, 'Copy to new draft', 'FilePlus2', 'outline small') +
-            (drafts().length ? btn('pj-ref:' + arg, 'Use as reference', 'Paperclip', 'primary small') : '') +
-            '</div></div>',
-        );
-        dlg.className = 'pj-reading';
-        return;
-      }
+      case 'pj-file':
+        return previewFile(file(arg));
+      case 'pj-write':
       case 'pj-copy': {
         const item = file(arg);
-        if (totalChars() + item.text.length > 8000000)
+        if (!item) return;
+        const resume = key === 'pj-write';
+        if (resume && item.draftId && draft(item.draftId)) return dispatch('doc:' + item.draftId);
+        const content = legacyMarkdown.get(item) || item;
+        if (totalChars() + content.text.length > 8000000)
           throw Error('There is not enough library space for another copy of this text.');
-        return newDraft(item.text, '', item.title);
+        const title = resume ? item.title : item.title.slice(0, 153) + ' · Copy';
+        return newDraft(content.text, '', title, '', '', null, {
+          formatting: content.formatting,
+          source: resume ? item : null,
+        });
       }
       case 'pj-reference':
         return reference();
@@ -630,6 +685,7 @@ const projects = (() => {
         break;
       case 'pj-drop-draft':
         histories.delete(arg);
+        projectState.unlink(currentProject, arg);
         db.drafts = db.drafts.filter((x) => x !== item);
         if (db.active === arg) db.active = currentProject.active = drafts()[0]?.id || null;
         break;

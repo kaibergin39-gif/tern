@@ -80,6 +80,8 @@ const draftTools = (() => {
   }
   function saveAs(conflict = false) {
     const link = ed.savedFile;
+    const styles = doc().formatting;
+    const wordLayout = styles?.blocks.some((b) => b.layout) || styles?.marks.some((m) => m.kind === 'type');
     modal(
       'Save As',
       (conflict
@@ -98,7 +100,9 @@ const draftTools = (() => {
                 '</span><span><b>' +
                 label +
                 '</b><small>' +
-                desc +
+                (wordLayout && ext === 'md'
+                  ? 'Keeps text styles and lists. Omits Word fonts and spacing.'
+                  : desc) +
                 '</small></span><em>.' +
                 ext +
                 '</em>' +
@@ -110,7 +114,7 @@ const draftTools = (() => {
           .join('') +
         '</div>' +
         (link && !conflict ? '<p class="fileName">Current file · ' + esc(link.name) + '</p>' : '') +
-        '<p class="toolNote">Only the draft text is saved, including pending edits. Comments and notes stay in Tern. Next time, Save updates the file you choose here.</p>',
+        '<p class="toolNote">The draft includes pending edits. Comments and notes stay in Tern. Next time, Save updates the file you choose here.</p>',
     );
     dlg.className = 'documentDialog';
   }

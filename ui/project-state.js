@@ -42,7 +42,20 @@ const projectState = (() => {
     db.started = true;
     return true;
   }
-  return { migrate };
+  // An attachment keeps its original snapshot, even after the working
+  // draft moves away. Never follow a draft into another project.
+  function unlink(project, draftId) {
+    for (const file of project.files) if (file.draftId === draftId) delete file.draftId;
+  }
+  function sameAttachment(a, b) {
+    return (
+      a.text === b.text &&
+      a.type === b.type &&
+      !!a.styledImport === !!b.styledImport &&
+      JSON.stringify(a.formatting) === JSON.stringify(b.formatting)
+    );
+  }
+  return { migrate, unlink, sameAttachment };
 })();
 
 if (typeof module !== 'undefined') module.exports = projectState;

@@ -128,3 +128,46 @@ test('image-only PDF provides a useful recovery path', async (t) => {
   const file = await fixture(t, 'Scan.pdf', pdf('0.4 g 120 400 150 100 re f'));
   await assert.rejects(readDocument(file), /scanned PDFs/);
 });
+
+test('Project import reads Markdown as styled text without changing sample import or legacy sources', async (t) => {
+  const { parseStoredMarkdown } = require('../lib/import.cjs');
+  const source = '# Opening\r\n\r\nThe **tide**.';
+  const file = await fixture(t, 'Letters.MARKDOWN', Buffer.from('\uFEFF' + source, 'utf16le'));
+  const rich = await readDocument(file, { project: true });
+  const expected = {
+    text: 'Opening\nThe tide.',
+    formatting: {
+      blocks: [{ start: 0, kind: 'h1' }],
+      marks: [{ kind: 'bold', start: 12, end: 16 }],
+    },
+  };
+  assert.deepEqual(rich, { title: 'Letters', ...expected });
+  assert.deepEqual(await parseStoredMarkdown(source), expected);
+  assert.deepEqual(await readDocument(file), { title: 'Letters', text: source.replaceAll('\r', '') });
+  assert.deepEqual(await readDocument(await fixture(t, 'Notes.txt', source), { project: true }), {
+    title: 'Notes',
+    text: source.replaceAll('\r', ''),
+  });
+  const invalid = await fixture(t, 'Bad.md', Buffer.from([255, 0, 9]));
+  await assert.rejects(readDocument(invalid, { project: true }), /UTF-8/);
+});
+
+test('Project worker sanitises Word errors and never mixes project styles into sample text', async (t) => {
+  const file = await fixture(
+    t,
+    'Friday.docx',
+    docx('<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Night</w:t></w:r></w:p><w:p><w:r><w:t>Sky</w:t></w:r></w:p>'),
+  );
+  const doc = await readDocument(file, { project: true });
+  assert.deepEqual(doc, {
+    title: 'Friday',
+    text: 'Night\nSky',
+    formatting: { blocks: [], marks: [{ kind: 'bold', start: 0, end: 5 }] },
+  });
+  assert.deepEqual(await readDocument(file), { title: 'Friday', text: 'Night\n\nSky' });
+  const invalid = await fixture(t, 'Hidden.docx', docx('<w:p/>', '<!DOCTYPE x>'));
+  await assert.rejects(
+    readDocument(invalid, { project: true }),
+    (e) => /Word document/.test(e.message) && !/Hidden|DOCTYPE/.test(e.message),
+  );
+});

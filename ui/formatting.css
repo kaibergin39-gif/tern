@@ -4,7 +4,8 @@
   display: flex;
   gap: 3px;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-x: auto;
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   color: #435957;
@@ -41,6 +42,7 @@
   min-height: 32px;
 }
 .formatButton {
+  flex: none;
   height: 32px;
   width: 34px;
   border-radius: 7px;
@@ -65,7 +67,7 @@
   font-variant-ligatures: none;
   counter-reset: step;
 }
-#draft > * {
+:is(#draft, .pj-pageText) > * {
   margin: 0;
   padding: 0;
   white-space: inherit;
@@ -74,7 +76,7 @@
   color: inherit;
   min-height: 1lh;
 }
-#draft.emptyDraft::before {
+:is(#draft, .pj-pageText).emptyDraft::before {
   position: absolute;
   content: 'Start writing here, or ask Tern for a first draft…';
   inset: 0 0 auto;
@@ -82,9 +84,7 @@
   pointer-events: none;
   user-select: none;
 }
-#draft > h1,
-#draft > h2,
-#draft > h3 {
+:is(#draft, .pj-pageText) > :is(h1, h2, h3, h4, h5, h6) {
   color: #152f30;
   font-family: var(--serif);
   font-weight: 610;
@@ -93,46 +93,55 @@
   padding-top: 0.7em;
   padding-bottom: 0.29em;
 }
-#draft > :first-child {
+:is(#draft, .pj-pageText) > :first-child {
   padding-top: 0;
 }
-#draft h1 {
+:is(#draft, .pj-pageText) h1 {
   font-size: 1.73em;
 }
-#draft h2 {
+:is(#draft, .pj-pageText) h2 {
   font-size: 1.4em;
 }
-#draft h3 {
+:is(#draft, .pj-pageText) h3 {
   font-size: 1.16em;
 }
-#draft strong {
+:is(#draft, .pj-pageText) h4 {
+  font-size: 1.08em;
+}
+:is(#draft, .pj-pageText) h5 {
+  font-size: 1em;
+}
+:is(#draft, .pj-pageText) h6 {
+  font-size: 0.92em;
+}
+:is(#draft, .pj-pageText) strong {
   font-weight: 770;
 }
-#draft em {
+:is(#draft, .pj-pageText) em {
   font-style: italic;
 }
-#draft blockquote {
+:is(#draft, .pj-pageText) blockquote {
   border-left: 3px solid #87ac9b;
   color: #365a53;
   padding: 0.18em 0 0.18em 1em;
   margin: 0.48em 0;
 }
-#draft blockquote + blockquote {
+:is(#draft, .pj-pageText) blockquote + blockquote {
   margin-top: -0.48em;
 }
-#draft > :not([data-kind='number']) {
+:is(#draft, .pj-pageText) > :not([data-kind='number']) {
   counter-reset: step;
 }
-#draft > [data-kind='number'],
-#draft > [data-kind='bullet'] {
+:is(#draft, .pj-pageText) > [data-kind='number'],
+:is(#draft, .pj-pageText) > [data-kind='bullet'] {
   position: relative;
   padding-left: 1.65em;
 }
-#draft > [data-kind='number'] {
+:is(#draft, .pj-pageText) > [data-kind='number'] {
   counter-increment: step;
 }
-#draft > [data-kind='number']::before,
-#draft > [data-kind='bullet']::before {
+:is(#draft, .pj-pageText) > [data-kind='number']::before,
+:is(#draft, .pj-pageText) > [data-kind='bullet']::before {
   position: absolute;
   right: calc(100% - 1.18em);
   top: 0;
@@ -141,10 +150,10 @@
   user-select: none;
   pointer-events: none;
 }
-#draft > [data-kind='bullet']::before {
+:is(#draft, .pj-pageText) > [data-kind='bullet']::before {
   content: '•';
 }
-#draft > [data-kind='number']::before {
+:is(#draft, .pj-pageText) > [data-kind='number']::before {
   content: counter(step) '.';
 }
 #draft ::selection {
