@@ -11,6 +11,8 @@ const api = {
 };
 for (const method of [
   'initial',
+  'setAppearance',
+  'appUpdate',
   'training',
   'showInstructions',
   'importRule',

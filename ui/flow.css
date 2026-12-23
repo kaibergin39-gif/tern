@@ -20,7 +20,7 @@
   margin-bottom: clamp(22px, 3.8vh, 40px);
 }
 .journey .stepper button {
-  color: #596e68;
+  color: light-dark(#596e68, var(--muted));
   font-size: 14px;
   font-weight: 540;
   white-space: nowrap;
@@ -29,7 +29,7 @@
 }
 .journey .stepper button:disabled {
   opacity: 1;
-  color: #74817e;
+  color: light-dark(#74817e, var(--muted));
 }
 .journey .stepper button:not(:disabled):hover {
   color: var(--pine);
@@ -66,15 +66,15 @@
   padding: 17px 20px;
   gap: 18px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: light-dark(#fff, var(--surface));
   border-radius: 14px;
 }
 .modelPick:hover {
-  border-color: #9bb6ab;
+  border-color: light-dark(#9bb6ab, var(--pine));
 }
 .modelPick[aria-pressed='true'] {
-  background: #edf4ee;
-  border-color: #94b6aa;
+  background: light-dark(#edf4ee, var(--selected));
+  border-color: light-dark(#94b6aa, var(--pine));
 }
 .modelPick .stamp {
   height: 48px;
@@ -92,8 +92,8 @@
   font-size: 11px;
   vertical-align: 2px;
   margin-left: 10px;
-  background: #d9ebe1;
-  color: #135b51;
+  background: light-dark(#d9ebe1, var(--tint));
+  color: light-dark(#135b51, var(--pine));
   font-weight: 630;
   padding: 4px 8px;
   border-radius: 20px;
@@ -117,11 +117,11 @@
   height: 22px;
   width: 22px;
   border-radius: 50%;
-  border: 1.5px solid #c2cec6;
+  border: 1.5px solid light-dark(#c2cec6, #75958b);
 }
 [aria-pressed='true'] .radioMark {
   background: var(--pine);
-  color: white;
+  color: light-dark(white, var(--on-accent));
   border-color: var(--pine);
 }
 .radioMark svg {
@@ -142,7 +142,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #24534c;
+  color: light-dark(#24534c, var(--green));
 }
 .flowVoice {
   overflow-wrap: anywhere;
@@ -155,7 +155,7 @@
   width: 15px;
 }
 .flowTip {
-  background: #edf3ee;
+  background: light-dark(#edf3ee, var(--tint));
   gap: 13px;
   border-radius: 11px;
   padding: 17px 19px;
@@ -172,14 +172,14 @@
 .setupGrid {
   display: grid;
   grid-template-columns: 212px minmax(0, 1fr);
-  background: #fff;
+  background: light-dark(#fff, var(--surface));
   border-radius: 15px;
   overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 2px 6px #143b2e04;
+  box-shadow: 0 2px 6px light-dark(#143b2e04, #0002);
 }
 .setupSide {
-  background: #f5f6ef;
+  background: light-dark(#f5f6ef, var(--light));
   border-right: 1px solid var(--line);
   padding: 21px 14px;
   display: flex;
@@ -198,15 +198,15 @@
   justify-content: flex-start;
   padding: 11px 10px;
   font: 400 13.5px var(--code);
-  color: #39514c;
+  color: light-dark(#39514c, var(--ink));
   gap: 9px;
 }
 .setupSide nav button:hover {
-  background: #e8eee8;
+  background: light-dark(#e8eee8, var(--hover));
 }
 .setupSide nav [aria-pressed='true'] {
-  background: #dcece3;
-  color: #0f5145;
+  background: light-dark(#dcece3, var(--selected));
+  color: light-dark(#0f5145, var(--green));
   font-weight: 610;
 }
 .setupSide nav svg {
@@ -215,7 +215,7 @@
 .byteBox {
   margin: auto 10px 0;
   font-size: 12px;
-  color: #51655f;
+  color: light-dark(#51655f, var(--muted));
 }
 .byteBox progress {
   display: block;
@@ -224,12 +224,12 @@
   margin-bottom: 9px;
 }
 .byteBox progress::-webkit-progress-bar {
-  background: #e0e5da;
+  background: light-dark(#e0e5da, var(--line));
   border-radius: 6px;
   overflow: hidden;
 }
 .byteBox progress::-webkit-progress-value {
-  background: #42836e;
+  background: light-dark(#42836e, var(--pine));
   border-radius: 6px;
 }
 .setupSheet {
@@ -245,20 +245,20 @@
   line-height: 1.55;
   font-size: 13.5px;
   margin: 11px 0 15px;
-  color: #4b655f;
+  color: light-dark(#4b655f, var(--muted));
 }
 .evidence svg {
   margin-top: 2px;
   color: var(--pine);
 }
 .setupSource {
-  border: 1px solid #daded6;
+  border: 1px solid light-dark(#daded6, var(--line));
   border-radius: 11px;
   overflow: hidden;
 }
 .setupSource:focus-within {
-  border-color: #7ba696;
-  box-shadow: 0 0 0 3px #39877510;
+  border-color: light-dark(#7ba696, var(--pine));
+  box-shadow: 0 0 0 3px light-dark(#39877510, #8fdbc622);
 }
 .sourceTabs,
 .sourceTabs nav {
@@ -268,15 +268,15 @@
 }
 .sourceTabs {
   justify-content: space-between;
-  border-bottom: 1px solid #e6e8df;
-  background: #fafbf7;
+  border-bottom: 1px solid light-dark(#e6e8df, var(--line));
+  background: light-dark(#fafbf7, var(--raised));
   padding: 0 11px 0 16px;
 }
 .sourceTabs nav button {
   font-size: 13px;
   min-height: 40px;
   border-radius: 0;
-  color: #5a726c;
+  color: light-dark(#5a726c, var(--muted));
   font-weight: 520;
 }
 .sourceTabs nav button[aria-pressed='true'] {
@@ -303,7 +303,7 @@
   font: 14px/1.65 var(--code);
   border-radius: 0;
   tab-size: 4;
-  color: #223d3b;
+  color: light-dark(#223d3b, var(--ink));
   letter-spacing: -0.01em;
 }
 .setupHistory .mdComparison {
@@ -326,7 +326,7 @@
 .proposalLine small {
   font-size: 12px;
   margin-top: 9px;
-  color: #577369;
+  color: light-dark(#577369, var(--muted));
 }
 .proposalLine small + small {
   font-family: var(--code);
@@ -335,7 +335,7 @@
   font-size: 14px;
   margin: 16px 0 0;
   cursor: pointer;
-  color: #395650;
+  color: light-dark(#395650, var(--muted));
   font-weight: 490;
 }
 .setupCheck input[type='checkbox'] {
@@ -402,7 +402,7 @@
 }
 .approvalLine b {
   font-size: 14px;
-  color: #18604e;
+  color: light-dark(#18604e, var(--pine));
 }
 .approvalLine .primary {
   min-height: 40px;
@@ -590,7 +590,7 @@
   gap: 6px;
 }
 .testResult .demoNotice {
-  color: #5d716e;
+  color: light-dark(#5d716e, var(--muted));
   margin: -6px 0 12px;
   font-size: 13px;
 }

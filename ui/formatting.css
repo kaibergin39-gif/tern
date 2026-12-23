@@ -8,14 +8,14 @@
   overflow-x: auto;
   padding: 8px 14px;
   border-bottom: 1px solid var(--border);
-  color: #435957;
-  background: #fdfcf8;
+  color: light-dark(#435957, #dce6de);
+  background: light-dark(#fdfcf8, #172424);
 }
 .formatBar i {
   height: 19px;
   width: 1px;
   margin: 0 7px;
-  background: #dde1d8;
+  background: light-dark(#dde1d8, var(--line));
 }
 .blockPick {
   position: relative;
@@ -49,14 +49,14 @@
 }
 .formatButton:hover,
 .blockPick #blockStyle:hover {
-  background: #f0f2ec;
+  background: light-dark(#f0f2ec, var(--hover));
 }
 .formatButton[aria-pressed='true'] {
-  background: #dcece3;
-  color: #075749;
+  background: light-dark(#dcece3, var(--selected));
+  color: light-dark(#075749, var(--pine));
 }
 .formatButton[data-a='fmt:clear'] {
-  color: #687571;
+  color: light-dark(#687571, var(--muted));
 }
 .writer .canvas #draft.ProseMirror {
   position: relative;
@@ -80,12 +80,12 @@
   position: absolute;
   content: 'Start writing here, or ask Tern for a first draft…';
   inset: 0 0 auto;
-  color: #83918c;
+  color: light-dark(#83918c, #8ca09a);
   pointer-events: none;
   user-select: none;
 }
 :is(#draft, .pj-pageText) > :is(h1, h2, h3, h4, h5, h6) {
-  color: #152f30;
+  color: light-dark(#152f30, var(--ink));
   font-family: var(--serif);
   font-weight: 610;
   letter-spacing: -0.033em;
@@ -122,7 +122,7 @@
 }
 :is(#draft, .pj-pageText) blockquote {
   border-left: 3px solid #87ac9b;
-  color: #365a53;
+  color: light-dark(#365a53, #bed9cc);
   padding: 0.18em 0 0.18em 1em;
   margin: 0.48em 0;
 }
@@ -157,8 +157,8 @@
   content: counter(step) '.';
 }
 #draft ::selection {
-  background: #a9d8cb;
-  color: #122f2b;
+  background: light-dark(#a9d8cb, #3b7066);
+  color: light-dark(#122f2b, #fbfffc);
 }
 #draft.ProseMirror-hideselection *::selection {
   background: transparent;

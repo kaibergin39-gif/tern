@@ -1,4 +1,4 @@
-Tern 3.0 for Apple silicon  •  Edit Word documents with pictures and tables
+Tern 3.1 for Apple silicon  •  Dark mode and in-app update checks
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
@@ -12,6 +12,16 @@ GGUF from its Contents/Resources folder.
    and notarisation. macOS may block it. Follow Apple's instructions for
    opening a trusted app in Privacy & Security. Keep Gatekeeper enabled.
    Stop if macOS reports damage or malware. Leave quarantine attributes in place.
+
+   Appearance follows your Mac. To keep Tern dark or light, use View →
+   Appearance or open Settings and choose Dark or Light. This choice
+   affects only the screen. Your document colours stay the same on export.
+
+   For future releases, choose Tern → Check for Updates… or check from
+   Settings. Tern contacts GitHub only when asked. Download update saves
+   the complete app ZIP in Downloads and checks its SHA-256. Choose Show
+   in Finder. Back up, quit Tern, open the ZIP and replace Tern.app in
+   Applications. Keep your old app if your model was bundled with it.
 
 2. Open Tern. Create a project, continue the last draft or choose another
    project. Pre-project drafts go into My writing. In Project files,

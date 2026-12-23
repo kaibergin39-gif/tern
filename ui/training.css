@@ -11,7 +11,7 @@
 }
 .ft-page h1,
 .ft-page h2 {
-  color: #122f30;
+  color: light-dark(#122f30, var(--ink));
   font-weight: 550;
   letter-spacing: -0.034em;
 }
@@ -60,7 +60,7 @@
   min-width: 0;
 }
 .ft-panel {
-  background: #fffefa;
+  background: light-dark(#fffefa, var(--surface));
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
@@ -73,20 +73,20 @@
   padding: 7px;
 }
 .ft-hero {
-  background: #f7f1e3;
+  background: light-dark(#f7f1e3, #223936);
   border-radius: 17px;
   position: relative;
   overflow: hidden;
   padding: 38px 4.25%;
   isolation: isolate;
-  box-shadow: inset 0 0 0 1px #685d3221;
+  box-shadow: inset 0 0 0 1px light-dark(#685d3221, var(--line));
 }
 .ft-hero:after {
   content: '';
   position: absolute;
   inset: 0 0 0 auto;
   width: 51%;
-  background: url(art.svg) 50% 21% / cover;
+  background: var(--art) 50% 21% / cover;
   mask-image: linear-gradient(to right, #0000 2%, #0001 11%, #000 46%);
   z-index: -1;
 }
@@ -98,7 +98,7 @@
 .ft-hero p {
   font-size: 17px;
   max-width: 52%;
-  color: #38504d;
+  color: light-dark(#38504d, var(--ink));
   line-height: 1.55;
 }
 .ft-hero .primary {
@@ -149,12 +149,12 @@
   color: var(--pine);
 }
 .ft-orange {
-  background: #faecdc;
-  color: #9e4b22;
+  background: light-dark(#faecdc, var(--warning-bg));
+  color: light-dark(#9e4b22, var(--warning));
 }
 .ft-blue {
-  background: #e6eeef;
-  color: #376475;
+  background: light-dark(#e6eeef, #213b47);
+  color: light-dark(#376475, #a8d7e9);
 }
 .ft-pill {
   display: inline-flex;
@@ -163,17 +163,17 @@
   font: 620 12px DM;
   padding: 4px 9px;
   border-radius: 6px;
-  color: #335d54;
+  color: light-dark(#335d54, var(--green));
   background: var(--tint);
   white-space: nowrap;
 }
 .ft-pill.ft-grey {
-  background: #eef0ea;
-  color: #566661;
+  background: light-dark(#eef0ea, var(--raised));
+  color: light-dark(#566661, var(--muted));
 }
 .ft-pill.ft-orange {
-  background: #faecd8;
-  color: #8b491e;
+  background: light-dark(#faecd8, var(--warning-bg));
+  color: light-dark(#8b491e, var(--warning));
 }
 .ft-data {
   font-size: 14px;
@@ -186,8 +186,8 @@
   text-align: right;
 }
 .ft-hint {
-  background: #eff4ed;
-  color: #335550;
+  background: light-dark(#eff4ed, var(--tint));
+  color: light-dark(#335550, var(--green));
   border-radius: 10px;
   font-size: 14px;
   padding: 14px 17px;
@@ -200,8 +200,8 @@
   margin-top: 2px;
 }
 .ft-hint.ft-warn {
-  background: #fcf0df;
-  color: #83411c;
+  background: light-dark(#fcf0df, var(--warning-bg));
+  color: light-dark(#83411c, var(--warning));
 }
 .ft-steps {
   display: flex;
@@ -211,13 +211,13 @@
 }
 .ft-steps i {
   height: 1px;
-  background: #d9ded5;
+  background: light-dark(#d9ded5, var(--line));
   flex: 1;
 }
 .ft-steps button {
   font-size: 14px;
   gap: 8px;
-  color: #516661;
+  color: light-dark(#516661, var(--muted));
   padding: 4px 0;
 }
 .ft-steps button:not(:disabled):hover {
@@ -225,7 +225,7 @@
 }
 .ft-steps button:disabled {
   opacity: 1;
-  color: #6b7770;
+  color: light-dark(#6b7770, var(--muted));
 }
 .ft-steps button.ft-current,
 .ft-steps .ft-done {
@@ -237,16 +237,16 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  color: #58706d;
-  background: #ebeee9;
+  color: light-dark(#58706d, var(--muted));
+  background: light-dark(#ebeee9, var(--raised));
   border-radius: 50%;
 }
 .ft-current span:first-child {
-  color: white;
+  color: light-dark(white, var(--on-accent));
   background: var(--pine);
 }
 .ft-done span:first-child {
-  background: #d9ebe1;
+  background: light-dark(#d9ebe1, var(--tint));
   color: var(--pine);
 }
 .ft-intro {
@@ -308,7 +308,7 @@
 .ft-index {
   padding: 12px;
   border-right: 1px solid var(--line);
-  background: #f7f8f3;
+  background: light-dark(#f7f8f3, var(--light));
   height: 100%;
   max-height: clamp(330px, 52vh, 570px);
   overflow: auto;
@@ -330,11 +330,11 @@
   color: var(--ink);
 }
 .ft-index button:hover {
-  background: #e8eee8;
+  background: light-dark(#e8eee8, var(--hover));
 }
 .ft-index .ft-selected {
-  background: #dcece3;
-  color: #0b4b42;
+  background: light-dark(#dcece3, var(--selected));
+  color: light-dark(#0b4b42, var(--green));
   font-weight: 680;
 }
 .ft-passage {
@@ -364,7 +364,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: 400 20px/1.53 var(--serif);
-  color: #203434;
+  color: light-dark(#203434, var(--ink));
   margin: 11px 0 18px;
 }
 .ft-passage .ft-prose {
@@ -408,7 +408,7 @@
 .ft-model.ft-chosen,
 .ft-votes .ft-chosen {
   box-shadow: inset 0 0 0 2px var(--pine);
-  background: #edf5ee;
+  background: light-dark(#edf5ee, var(--selected));
   color: var(--pine);
 }
 .ft-install {
@@ -445,11 +445,11 @@
   border: 0;
   border-radius: 9px;
   overflow: hidden;
-  background: #e5ebe3;
+  background: light-dark(#e5ebe3, var(--line));
   margin: 16px 0;
 }
 #ft-meter::-webkit-progress-bar {
-  background: #e5ebe3;
+  background: light-dark(#e5ebe3, var(--line));
 }
 #ft-meter::-webkit-progress-value {
   background: var(--pine);
@@ -457,7 +457,7 @@
   transition: width 0.5s;
 }
 .ft-task {
-  background: #f2efe5;
+  background: light-dark(#f2efe5, var(--warning-bg));
   display: flex;
   gap: 13px;
   align-items: baseline;
@@ -470,7 +470,7 @@
 }
 .ft-task p {
   white-space: pre-wrap;
-  color: #394b47;
+  color: light-dark(#394b47, var(--ink));
   font-size: 16px;
 }
 .ft-duo .ft-panel {
@@ -509,7 +509,7 @@
   margin-top: 21px;
 }
 .ft-scores > div {
-  background: #f0f3ed;
+  background: light-dark(#f0f3ed, var(--raised));
   padding: 18px;
   border-radius: 12px;
 }
@@ -544,7 +544,7 @@
 .ft-table th {
   color: var(--muted);
   font-size: 13px;
-  background: #f6f7f2;
+  background: light-dark(#f6f7f2, var(--raised));
 }
 .ft-manage h1 {
   margin-top: 10px;

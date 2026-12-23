@@ -1,11 +1,12 @@
 'use strict';
-const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { Harness, starters, craftStarters } = require('./lib/harness.cjs');
 const { Training } = require('./lib/training.cjs');
+const { Appearance, choices } = require('./lib/appearance.cjs');
 const { Store } = require('./lib/store.cjs');
 const { DraftFiles } = require('./lib/draft-files.cjs');
 const { renderDocument } = require('./lib/document-formats.cjs');
@@ -28,6 +29,21 @@ app.commandLine.appendSwitch(
   'OptimizationHints,MediaRouter,AutofillServerCommunication,Translate',
 );
 const data = app.getPath('userData');
+const appearance = new Appearance(data);
+const appVersion = require('./package.json').version;
+const windowColor = () => (nativeTheme.shouldUseDarkColors ? '#121d1e' : '#fcfbf7');
+function setAppearance(value) {
+  try {
+    appearance.write(value);
+    nativeTheme.themeSource = value;
+    emit({ appearance: value });
+  } finally {
+    // A native radio item can change before its click handler fires. Restore
+    // the actual selection even when the preference file could not be saved.
+    const selected = Menu.getApplicationMenu()?.getMenuItemById('appearance-' + nativeTheme.themeSource);
+    if (selected) selected.checked = true;
+  }
+}
 const bundle = app.isPackaged ? process.resourcesPath : path.join(__dirname, 'engine');
 const models = new Map(catalog.map(({ id }) => [id, new ModelFiles(data, bundle, id)]));
 function modelFor(id = 'qwen4') {
@@ -71,6 +87,29 @@ function handle(name, fn) {
   });
 }
 function wire() {
+  handle('setAppearance', setAppearance);
+  let updates, downloaded;
+  handle('appUpdate', async (action) => {
+    if (action === 'check') {
+      updates ??= new (require('./lib/updates.cjs').Updates)({
+        version: appVersion,
+        downloads: app.getPath('downloads'),
+        onProgress: (updateProgress) => emit({ updateProgress }),
+      });
+      return updates.check();
+    }
+    if (action === 'cancel') return updates?.cancel();
+    if (action === 'download' && updates) {
+      downloaded = await updates.download();
+      return { name: path.basename(downloaded) };
+    }
+    if (action === 'show' && downloaded && fs.existsSync(downloaded)) {
+      shell.showItemInFolder(downloaded);
+      return;
+    }
+    throw Error('Check for updates again before downloading.');
+  });
+  app.on('will-quit', () => updates?.cancel());
   const onboarding = new VoiceSetup(store, harness);
   const documents = new DraftFiles(data);
   const originals = new (require('./lib/word-sources.cjs').WordSources)(data);
@@ -222,6 +261,8 @@ function wire() {
     harness.load(state);
     return {
       state,
+      appVersion,
+      appearance: nativeTheme.themeSource,
       trained: training.activeMap(state),
       versions: training.versions(state),
       trainingWarning: training.warning,
@@ -399,7 +440,7 @@ function create() {
     height: 850,
     minWidth: 960,
     minHeight: 620,
-    backgroundColor: '#fcfbf7',
+    backgroundColor: windowColor(),
     show: false,
     webPreferences: {
       session: local,
@@ -447,6 +488,10 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
   app.whenReady().then(() => {
+    nativeTheme.themeSource = appearance.read();
+    nativeTheme.on('updated', () => {
+      if (win && !win.isDestroyed()) win.setBackgroundColor(windowColor());
+    });
     store = new Store(data);
     wire();
     Menu.setApplicationMenu(
@@ -455,6 +500,11 @@ if (!app.requestSingleInstanceLock()) {
           label: 'Tern',
           submenu: [
             { role: 'about' },
+            {
+              label: 'Check for Updates…',
+              id: 'check-for-updates',
+              click: () => emit({ menu: 'checkForUpdates' }),
+            },
             { type: 'separator' },
             { role: 'hide' },
             { role: 'hideOthers' },
@@ -490,6 +540,23 @@ if (!app.requestSingleInstanceLock()) {
         {
           label: 'View',
           submenu: [
+            {
+              label: 'Appearance',
+              submenu: choices.map((value) => ({
+                id: 'appearance-' + value,
+                type: 'radio',
+                label: value[0].toUpperCase() + value.slice(1),
+                checked: value === nativeTheme.themeSource,
+                click: () => {
+                  try {
+                    setAppearance(value);
+                  } catch {
+                    emit({ appearanceError: true });
+                  }
+                },
+              })),
+            },
+            { type: 'separator' },
             { role: 'resetZoom' },
             { role: 'zoomIn' },
             { role: 'zoomOut' },

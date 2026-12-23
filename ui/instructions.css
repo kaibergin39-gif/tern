@@ -2,7 +2,7 @@
 .mdStudio,
 .mdDialog {
   --code: 'SFMono-Regular', Menlo, 'Liberation Mono', monospace;
-  --rule: #dcdfd6;
+  --rule: light-dark(#dcdfd6, var(--line));
 }
 .mdStudio .editbar {
   padding-inline: clamp(20px, 2.4vw, 36px);
@@ -47,7 +47,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #24564e;
+  color: light-dark(#24564e, var(--pine));
   font-size: 13px;
   font-weight: 580;
   cursor: pointer;
@@ -61,7 +61,7 @@
   width: 33px;
   height: 19px;
   border-radius: 20px;
-  background: #a2a9a4;
+  background: light-dark(#a2a9a4, #668079);
   position: relative;
   transition: background 0.15s;
 }
@@ -72,18 +72,19 @@
   left: 3px;
   width: 13px;
   height: 13px;
-  background: white;
+  background: light-dark(white, var(--ink));
   border-radius: 20px;
   transition: transform 0.15s;
 }
 .mdToggle input:checked + span {
-  background: #176a59;
+  background: light-dark(#176a59, var(--pine));
 }
 .mdToggle input:checked + span:before {
+  background: light-dark(white, var(--on-accent));
   transform: translateX(14px);
 }
 .mdToggle input:focus-visible + span {
-  outline: 2px solid #e48958;
+  outline: 2px solid light-dark(#e48958, #ffab79);
   outline-offset: 3px;
 }
 .fileLibrary {
@@ -93,7 +94,7 @@
   overflow: auto;
   border-left: 1px solid var(--rule);
   padding: 30px clamp(17px, 1.9vw, 33px) 26px;
-  background: #f8f8f3;
+  background: light-dark(#f8f8f3, var(--light));
 }
 .mdStudio .mdPathLayer {
   color: var(--pine);
@@ -105,8 +106,8 @@
   grid-template-columns: 1fr 1.08fr;
   padding: 3px;
   margin-bottom: 13px;
-  background: #e9ece5;
-  border: 1px solid #e1e4dc;
+  background: light-dark(#e9ece5, var(--bg));
+  border: 1px solid light-dark(#e1e4dc, var(--line));
   border-radius: 11px;
 }
 .mdLayers button {
@@ -119,13 +120,13 @@
 }
 .mdLayers button:hover {
   color: var(--pine);
-  background: #ffffff60;
+  background: light-dark(#ffffff60, var(--hover));
 }
 .mdLayers button[aria-pressed='true'] {
   color: var(--green);
   font-weight: 670;
-  background: white;
-  box-shadow: 0 1px 3px #163a3020;
+  background: light-dark(white, var(--selected));
+  box-shadow: 0 1px 3px light-dark(#163a3020, #0004);
 }
 .mdGlobal {
   display: flex;
@@ -135,14 +136,14 @@
   padding-left: 11px;
   font-size: 13px;
   font-weight: 540;
-  color: #295e52;
-  border: 1px solid #d6e5d9;
-  background: #edf4ed;
+  color: light-dark(#295e52, var(--green));
+  border: 1px solid light-dark(#d6e5d9, var(--line));
+  background: light-dark(#edf4ed, var(--tint));
   border-radius: 8px;
 }
 .fileLibrary select {
   font-size: 14.5px;
-  border-color: #d4d7ce;
+  border-color: light-dark(#d4d7ce, var(--edge));
   padding: 11px 33px 11px 39px;
   text-overflow: ellipsis;
 }
@@ -160,9 +161,9 @@
   justify-content: flex-start;
 }
 .fileLabel span {
-  background: #e8ebe4;
+  background: light-dark(#e8ebe4, var(--raised));
   font-size: 12px;
-  color: #445955;
+  color: light-dark(#445955, var(--muted));
   padding: 1px 6px;
   border-radius: 8px;
 }
@@ -176,16 +177,16 @@
   min-width: 0;
   justify-content: flex-start;
   padding: 13px 13px;
-  color: #394e4c;
+  color: light-dark(#394e4c, var(--ink));
   gap: 11px;
   font: 400 14px/1.35 var(--code);
 }
 .fileLibrary nav button:hover {
-  background: #e8eee8;
+  background: light-dark(#e8eee8, var(--hover));
 }
 .fileLibrary nav .current {
-  color: #124f46;
-  background: #dcece3;
+  color: light-dark(#124f46, var(--green));
+  background: light-dark(#dcece3, var(--selected));
   font-weight: 600;
 }
 .fileLibrary nav button svg {
@@ -197,24 +198,24 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1px solid #97a09b;
+  border: 1px solid light-dark(#97a09b, #75958b);
   margin-left: auto;
 }
 .fileDot.live {
-  background: #33896e;
-  border-color: #33896e;
+  background: light-dark(#33896e, var(--pine));
+  border-color: light-dark(#33896e, var(--pine));
 }
 .fileDot.waiting,
 .changedDot {
-  background: #d58130;
-  border-color: #d58130;
+  background: light-dark(#d58130, var(--warning));
+  border-color: light-dark(#d58130, var(--warning));
 }
 .statusKey {
   display: flex;
   gap: 5px;
   align-items: center;
   font-size: 12px;
-  color: #5a6a67;
+  color: light-dark(#5a6a67, var(--muted));
   margin: 18px 0 28px;
   border-top: 1px solid var(--rule);
   padding-top: 17px;
@@ -227,13 +228,13 @@
 }
 .fileBudget {
   margin-top: auto;
-  color: #576764;
+  color: light-dark(#576764, var(--muted));
   font-size: 12px;
   padding: 12px 0 0;
 }
 .fileBudget b {
   font-size: 13px;
-  color: #314441;
+  color: light-dark(#314441, var(--ink));
 }
 .fileBudget .ib {
   min-height: 24px;
@@ -253,14 +254,14 @@
   overflow: hidden;
 }
 .fileBudget progress::-webkit-progress-bar {
-  background: #e3e7df;
+  background: light-dark(#e3e7df, var(--line));
 }
 .fileBudget progress::-webkit-progress-value {
-  background: #398774;
+  background: light-dark(#398774, var(--pine));
   border-radius: 5px;
 }
 .fileBudget .outline {
-  color: #18554c;
+  color: light-dark(#18554c, var(--pine));
   margin-top: 19px;
   height: 40px;
 }
@@ -295,7 +296,7 @@
 }
 .fileTop nav button {
   border-radius: 0;
-  color: #62726f;
+  color: light-dark(#62726f, var(--muted));
   font-size: 14px;
   font-weight: 540;
   min-height: 46px;
@@ -331,19 +332,19 @@
   border: 1px solid var(--rule);
   border-radius: 13px;
   overflow: hidden;
-  box-shadow: 0 2px 6px #19393204;
-  background: white;
+  box-shadow: 0 2px 6px light-dark(#19393204, #0002);
+  background: light-dark(white, var(--surface));
 }
 .mdTools {
   flex: none;
   padding: 7px 11px 7px 17px;
-  border-bottom: 1px solid #e6e8df;
-  background: #fafbf7;
+  border-bottom: 1px solid light-dark(#e6e8df, var(--line));
+  background: light-dark(#fafbf7, var(--raised));
 }
 .mdTools > span {
   font: 13px var(--code);
   gap: 8px;
-  color: #394e48;
+  color: light-dark(#394e48, var(--ink));
 }
 .mdTools .flex {
   gap: 2px;
@@ -358,7 +359,7 @@
   width: 31px;
   min-height: 30px;
   padding: 4px;
-  color: #45605a;
+  color: light-dark(#45605a, var(--muted));
   border-radius: 6px;
 }
 .mdTools .ib svg {
@@ -373,19 +374,19 @@
   overflow: hidden;
 }
 .mdLines {
-  background: #fcfcf9;
-  border-right: 1px solid #eff0e9;
+  background: light-dark(#fcfcf9, var(--surface));
+  border-right: 1px solid light-dark(#eff0e9, var(--line));
   text-align: right;
   font: 13px/28px var(--code);
   padding: 21px 12px 21px 0;
   overflow: hidden;
   user-select: none;
-  color: #84918d;
+  color: light-dark(#84918d, var(--muted));
 }
 .mdStudio #mdInput,
 .mdMeasure {
   display: block;
-  color: #193e38;
+  color: light-dark(#193e38, var(--ink));
   letter-spacing: -0.01em;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -410,21 +411,21 @@
   border-radius: 0;
 }
 .mdStudio #mdInput::placeholder {
-  color: #738781;
+  color: light-dark(#738781, var(--muted));
 }
 .filePad:focus-within {
-  border-color: #62998b;
-  box-shadow: 0 0 0 3px #3987750e;
+  border-color: light-dark(#62998b, var(--pine));
+  box-shadow: 0 0 0 3px light-dark(#3987750e, #8fdbc622);
 }
 .mdMeta {
   padding: 10px 16px;
-  border-top: 1px solid #edf0e9;
-  color: #647873;
+  border-top: 1px solid light-dark(#edf0e9, var(--line));
+  color: light-dark(#647873, var(--muted));
   font-size: 12px;
   gap: 7px;
 }
 .mdMeta #fileSave {
-  color: #346859;
+  color: light-dark(#346859, var(--pine));
 }
 .mdPreview,
 .fileDiff {
@@ -460,7 +461,7 @@
   left: 2px;
 }
 .mdPreview blockquote {
-  border-left: 2px solid #83a394;
+  border-left: 2px solid light-dark(#83a394, #75958b);
   padding-left: 15px;
   font-style: italic;
 }
@@ -470,10 +471,10 @@
 }
 .approvalState {
   gap: 11px;
-  color: #246858;
+  color: light-dark(#246858, var(--pine));
 }
 .approvalState.waiting {
-  color: #985121;
+  color: light-dark(#985121, var(--warning));
 }
 .approvalState b {
   font-size: 14px;
@@ -481,7 +482,7 @@
 }
 .approvalState small {
   font-size: 12px;
-  color: #60736e;
+  color: light-dark(#60736e, var(--muted));
   margin-top: 1px;
   overflow-wrap: anywhere;
 }
@@ -500,7 +501,7 @@
 .mdSummary {
   gap: 8px;
   font-size: 13px;
-  color: #24574e;
+  color: light-dark(#24574e, var(--green));
   margin: 13px 0 6px;
   font-weight: 560;
   flex-wrap: wrap;
@@ -510,7 +511,7 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #73827d;
+  background: light-dark(#73827d, #75958b);
 }
 .mdComparison {
   margin: 20px 0 8px;
@@ -518,21 +519,21 @@
   gap: 13px;
 }
 .mdComparison section {
-  background: white;
+  background: light-dark(white, var(--surface));
   border: 1px solid var(--rule);
   border-radius: 10px;
   overflow: hidden;
 }
 .mdComparison .diffLabel {
   padding: 9px 16px;
-  background: #f6f7f3;
+  background: light-dark(#f6f7f3, var(--raised));
   font-weight: 640;
   font-size: 13px;
   border-bottom: 1px solid var(--rule);
 }
 .mdComparison section:last-child .diffLabel {
-  background: #e3f0e9;
-  color: #144f45;
+  background: light-dark(#e3f0e9, var(--tint));
+  color: light-dark(#144f45, var(--green));
 }
 .mdComparison small {
   margin: 0;
@@ -543,7 +544,7 @@
   padding: 13px 16px;
   margin: 0;
   font: 14px/1.72 var(--code);
-  color: #284840;
+  color: light-dark(#284840, var(--ink));
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   tab-size: 4;
@@ -555,13 +556,13 @@
   font-style: italic;
 }
 .mdComparison ins {
-  color: #165342;
-  text-decoration-color: #53967b;
-  background: #d5f1df;
+  color: light-dark(#165342, var(--green));
+  text-decoration-color: light-dark(#53967b, var(--pine));
+  background: light-dark(#d5f1df, var(--selected));
 }
 .mdComparison del {
-  color: #953915;
-  background: #ffeadf;
+  color: light-dark(#953915, var(--error));
+  background: light-dark(#ffeadf, var(--error-bg));
 }
 .fileDiff {
   padding: 16px;
@@ -588,7 +589,7 @@
 }
 .mdDialog details {
   margin: 10px 0;
-  background: #fff;
+  background: light-dark(#fff, var(--surface));
   border-radius: 10px;
   border: 1px solid var(--rule);
   overflow: hidden;
@@ -600,7 +601,7 @@
   font-weight: 590;
 }
 .mdDialog details[open] summary {
-  background: #eff3ea;
+  background: light-dark(#eff3ea, var(--raised));
 }
 .mdDialog details .outline {
   margin: 0 18px 16px;
@@ -616,7 +617,7 @@
   padding-block: 11px;
 }
 .mdRequestLayers section + section {
-  border-top: 1px solid #edefe8;
+  border-top: 1px solid light-dark(#edefe8, var(--line));
 }
 .mdRequestLayers b {
   flex: none;
@@ -648,8 +649,8 @@
 }
 .appliedFiles span {
   padding: 5px 8px;
-  background: #e4efe8;
-  color: #18554b;
+  background: light-dark(#e4efe8, var(--tint));
+  color: light-dark(#18554b, var(--pine));
   font: 12px var(--code);
   border-radius: 6px;
 }
@@ -658,17 +659,17 @@
   font-size: 13px;
 }
 .ruleBanner {
-  border-bottom: 1px solid #d5e0d6;
-  background: #ecf5ef;
+  border-bottom: 1px solid light-dark(#d5e0d6, var(--line));
+  background: light-dark(#ecf5ef, var(--tint));
   gap: 11px;
   padding: 9px 25px;
-  color: #155a4d;
+  color: light-dark(#155a4d, var(--pine));
   font-size: 13px;
 }
 .ruleBanner.pending {
-  background: #fff5e0;
-  color: #814923;
-  border-bottom-color: #efdcb8;
+  background: light-dark(#fff5e0, var(--warning-bg));
+  color: light-dark(#814923, var(--warning));
+  border-bottom-color: light-dark(#efdcb8, #635438);
 }
 .ruleBanner > div {
   display: flex;
@@ -691,14 +692,14 @@
 }
 .ruleBanner .bannerBtn {
   font-size: 13px;
-  border: 1px solid #174b3840;
+  border: 1px solid light-dark(#174b3840, var(--edge));
   border-radius: 7px;
-  background: #ffffffa8;
+  background: light-dark(#ffffffa8, #ffffff0f);
   padding: 6px 12px;
   min-height: 29px;
 }
 .ruleBanner .bannerBtn:hover {
-  background: white;
+  background: light-dark(white, var(--hover));
 }
 #mdAccess .fileAccess {
   font-size: 13px;
@@ -709,18 +710,18 @@
   font-weight: 570;
 }
 #mdAccess .fileAccess:hover {
-  background: #e6efe7;
+  background: light-dark(#e6efe7, var(--hover));
 }
 #mdAccess .fileAccess svg {
   width: 16px;
 }
 #mdAccess .fileAccess em {
   font-size: 11.5px;
-  background: #f2d5a5;
+  background: light-dark(#f2d5a5, #635438);
   border-radius: 7px;
   font-style: normal;
   padding: 2px 6px;
-  color: #69381c;
+  color: light-dark(#69381c, var(--warning));
 }
 .writer.focused #mdAccess,
 .writer.focused #mdBanner {

@@ -258,12 +258,14 @@ def verify(app):
             required = ["Resources/app/training/worker.py", "Resources/app/lib/pack.json", "Resources/app/ui/training.js", "Resources/app/main.cjs", "Resources/app/preload.cjs", "Resources/engine/llama-server"]
             required += ["Resources/app/ui/" + f for f in (
                 "project-state.js", "projects.js", "projects.css", "workspaces.js", "workspaces.css",
-                "draft-tools.js", "draft-tools.css",
+                "draft-tools.js", "draft-tools.css", "app-updates.js", "style.css", "app.js",
+                "art.svg", "coast.svg",
                 "format-state.js", "formatting.js", "formatting.css", "prosemirror.js",
                 "word-view.js", "word-view.css", "word-state.js",
             )]
             required += ["Resources/app/lib/" + f for f in (
                 "import.cjs", "import-common.cjs", "import-markdown.cjs", "import-word.cjs",
+                "appearance.cjs", "updates.cjs",
                 "word-sources.cjs", "word-structure.cjs", "word-roundtrip.cjs",
                 "document-formats.cjs", "draft-files.cjs", "print.html", "proofread.cjs", "proofreader.mjs",
             )]
@@ -334,7 +336,7 @@ def main():
     args = parser.parse_args()
     subprocess.run(["node", "scripts/build-editor.mjs"], cwd=ROOT, check=True)
     args.cache.mkdir(parents=True, exist_ok=True)
-    output = args.output or ROOT.parent / ("Tern-3.0-Offline.zip" if args.model else "Tern-3.0-Mac.zip")
+    output = args.output or ROOT.parent / ("Tern-3.1-Offline.zip" if args.model else "Tern-3.1-Mac.zip")
     with tempfile.TemporaryDirectory(dir=args.cache.resolve()) as tmp:
         app = assemble(Path(tmp), args.cache, args.model, args.small)
         sign(app, args.cache)

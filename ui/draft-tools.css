@@ -7,7 +7,7 @@
   margin-left: 6px;
   align-items: stretch;
   border-radius: 9px;
-  box-shadow: 0 1px 2px #05292515;
+  box-shadow: 0 1px 2px light-dark(#05292515, #0003);
 }
 .editTools .savePair .primary {
   margin: 0;
@@ -19,7 +19,7 @@
 }
 .editTools .savePair .primary + .primary {
   border-radius: 0 9px 9px 0;
-  border-left: 1px solid #ffffff47;
+  border-left: 1px solid light-dark(#ffffff47, #0c302a55);
   padding-inline: 7px;
 }
 .savePair .fileChanged {
@@ -30,7 +30,7 @@
   position: absolute;
   height: 7px;
   width: 7px;
-  background: #ffce89;
+  background: light-dark(#ffce89, #aa461b);
   border: 2px solid var(--pine);
   border-radius: 50%;
   left: 21px;
@@ -72,15 +72,15 @@ dialog.documentDialog button[hidden] {
 .fileConflict {
   border-radius: 10px;
   padding: 11px 15px;
-  background: #fff0dc;
-  color: #793f22;
+  background: light-dark(#fff0dc, var(--warning-bg));
+  color: light-dark(#793f22, var(--warning));
 }
 .formatList {
   border: 1px solid var(--line);
   overflow: hidden;
   border-radius: 13px;
   margin-block: 18px;
-  background: white;
+  background: light-dark(white, var(--raised));
 }
 .formatChoice {
   width: 100%;
@@ -92,7 +92,7 @@ dialog.documentDialog button[hidden] {
 }
 .formatChoice:hover,
 .formatChoice:focus-visible {
-  background: #f1f6f1;
+  background: light-dark(#f1f6f1, var(--hover));
   outline-offset: -3px;
 }
 .formatChoice + .formatChoice {
@@ -122,20 +122,20 @@ dialog.documentDialog button[hidden] {
   place-items: center;
   height: 39px;
   border-radius: 10px;
-  background: #e9f1fb;
-  color: #325f91;
+  background: light-dark(#e9f1fb, #243e56);
+  color: light-dark(#325f91, #a3cdf8);
 }
 .formatChoice:nth-child(2) .formatIcon {
   background: var(--tint);
   color: var(--pine);
 }
 .formatChoice:nth-child(3) .formatIcon {
-  background: #efefe9;
-  color: #526462;
+  background: light-dark(#efefe9, var(--line));
+  color: light-dark(#526462, var(--muted));
 }
 .formatChoice:nth-child(4) .formatIcon {
-  background: #fbeee7;
-  color: #a34127;
+  background: light-dark(#fbeee7, var(--error-bg));
+  color: light-dark(#a34127, var(--error));
 }
 .toolWait {
   display: flex;
@@ -184,7 +184,7 @@ dialog.documentDialog button[hidden] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
-  background: white;
+  background: light-dark(white, var(--raised));
   padding: 21px 19px 17px;
   border-radius: 12px;
   max-height: 24vh;
@@ -192,9 +192,9 @@ dialog.documentDialog button[hidden] {
   margin: 9px 0 15px;
 }
 .checkContext mark {
-  color: #6c3016;
-  background: #ffdfbe;
-  text-decoration: underline #ba5b31;
+  color: light-dark(#6c3016, #ffdcc8);
+  background: light-dark(#ffdfbe, #633721);
+  text-decoration: underline light-dark(#ba5b31, var(--error));
   text-underline-offset: 4px;
   border-radius: 3px;
 }
@@ -211,7 +211,7 @@ dialog.documentDialog button[hidden] {
   max-width: 32%;
 }
 .fixLine > svg {
-  color: #73847d;
+  color: light-dark(#73847d, var(--muted));
 }
 .fixLine > div {
   flex-wrap: wrap;
@@ -221,15 +221,18 @@ dialog.documentDialog button[hidden] {
 .replacement {
   font-size: 15px;
   white-space: pre-wrap;
-  background: white;
+  background: light-dark(white, var(--raised));
   border: 1px solid var(--line);
   padding: 8px 13px;
   max-width: 100%;
 }
+.replacement:hover {
+  background: light-dark(white, var(--hover));
+}
 .replacement[aria-pressed='true'] {
-  background: #e3f2e7;
-  border-color: #509177;
-  color: #154e40;
+  background: light-dark(#e3f2e7, var(--selected));
+  border-color: light-dark(#509177, var(--pine));
+  color: light-dark(#154e40, var(--green));
 }
 .spaceHint {
   display: block;

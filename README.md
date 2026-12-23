@@ -1,10 +1,26 @@
 # Tern
 
-An offline writing studio for Apple silicon. **Tern 3.0** lets you edit Word documents with images, tables, footnotes and nested lists. It also opens formatted Markdown drafts. Build your own instructions, optionally train a local model and choose either or both for each draft.
+An offline writing studio for Apple silicon. **Tern 3.1** adds dark mode and a way to check for updates inside the app. Write and edit Word and Markdown documents with or without a local model. Build your own instructions, optionally train a local model and choose either or both for each draft.
 
 **Release status** — This is an ad hoc signed test build. Native Mac launch, the optional installer and Metal performance on a 16 GB Air still need device verification. No Apple notarisation or Developer ID signing is included. See [getting started](START-HERE.txt) and [verification notes](docs/verification.md).
 
 [Download options](https://github.com/kaibergin39-gif/tern/releases) · [First-run instructions](START-HERE.txt) · [Training and test results](docs/verification.md)
+
+## Choose your appearance
+
+Tern follows your Mac by default. Choose **View → Appearance → Dark** to switch while writing, or choose **System**, **Light** or **Dark** in **Settings → Appearance**. The choice applies to every project and survives a restart. Changing themes keeps the current draft, selection and undo history in place. Tern lightens dark text colours in imported Word documents on screen. Original image colours and document exports stay the same.
+
+![Tern in dark mode with an illustrated Word document, writing panel and formatting toolbar](docs/dark-mode.png)
+
+## Update Tern
+
+Install this preview once from [GitHub Releases](https://github.com/kaibergin39-gif/tern/releases). For later updates use **Tern → Check for Updates…** or **Settings → App updates → Check for updates**. [See the controls in Settings](docs/appearance-and-updates.png).
+
+1. Choose **Download update** if a newer Mac preview is available. Tern checks its size and SHA-256 against the publisher’s release on GitHub. It can reuse a matching verified ZIP already in Downloads.
+2. Choose **Show in Finder**. Quit Tern, open the ZIP and drag Tern.app into Applications. Choose **Replace** when ready. Keep macOS security checks enabled.
+3. Reopen Tern. Your projects, writing, settings and separately installed models stay in the local library. Back up the entire data folder before upgrading. Keep the old app if your only copy of a model lives inside it.
+
+The updater contacts GitHub only on request. The check sends no writing, library data or model information. An update downloads a full application ZIP and leaves installation to you. Checksums check the downloaded bytes against the release. They provide no independent verification of the publisher. This preview uses ad hoc signing and has no Apple notarisation.
 
 ## Start a writing project
 
@@ -247,7 +263,7 @@ The shared files live in `Instructions/__craft__/` and personal files in `Instru
 
 ## Use the Mac app
 
-1. Download **Tern-3.0-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
+1. Download **Tern-3.1-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
 2. Expand the ZIP and move Tern.app to Applications. This personal build is ad hoc signed and has no Apple notarization. If macOS blocks an unverified developer, first check that the file is the expected download. Use Apple's instructions for opening a trusted app under System Settings → Privacy & Security. Leave system security features enabled. A managed Mac may require an administrator. A warning about damage or malware is different. Stop and check the download in that case.
 3. Create a project or continue one. Set up a model under Settings when you want generation. Confirm the results on your own writing. A smaller model can miss a request for length, perspective or tone. The 4B model is recommended on a 16 GB Mac.
 
@@ -257,7 +273,7 @@ The shared files live in `Instructions/__craft__/` and personal files in `Instru
 - An excerpt search ranks passages locally. In regular writing, up to three passages and approved Markdown instructions are passed to Qwen. The dedicated setup test uses the working copy only for your requested preview. Training is a separate, optional action. Tern has no account requirement, cloud inference or built-in sync.
 - Voice notes describe measurable features including sentence rhythm, point of view and punctuation. Tern samples sections of long works for these notes. Split long editing requests into passages. The model can generate up to 1,000 tokens per writing suggestion and 360 tokens per setup preview.
 - TXT, MD, Markdown, DOCX and text PDF are supported. The importer does not read Pages files, old binary DOC files or scanned text. Word annotations stay in the original package. Tern rejects known macros, active controls and embedded programs. Export from Pages as Word or plain text. Maximums are 30 files per import, 20 MiB and 400,000 characters per document, 250 PDF pages, and 8 million total characters across samples, training collections, project files and drafts with some space reserved for drafting.
-- The original writing model runs through llama.cpp on a private Unix socket, with one active request and no TCP listener. The app denies renderer network requests. There is no remote inference or fallback. The optional model download and separate training installer use HTTPS during setup. Cloud-backed folders and system backups operate separately from Tern. Choose on-disk files and a local export folder when using it offline.
+- The original writing model runs through llama.cpp on a private Unix socket, with one active request and no TCP listener. The app denies renderer network requests. There is no remote inference or fallback. The optional model download and separate training installer use HTTPS during setup. Update checks and downloads also use HTTPS when requested. Appearance is stored separately in appearance.json. Cloud-backed folders and system backups operate separately from Tern. Choose on-disk files and a local export folder when using it offline.
 - **Settings → Erase local writing** clears saved file locations, adapters, projects, attached copies, drafts, comments, review history, notes, managed instruction files, proposals, version history and the V1 and V2 upgrade snapshots. The model, original source files, other backups, prior exports and previously stored disk blocks remain. Close the app before manually backing up or removing its data directory.
 - Versions share a local library. If switching versions, back up your work before replacing the app.
 
@@ -294,6 +310,8 @@ For local development use an Electron 45.8.2 executable. With Electron available
 
 ```sh
 node --test --test-isolation=none test/*.test.cjs
+electron scripts/appearance-test.cjs
+electron scripts/update-desktop-test.cjs
 electron scripts/word-roundtrip-test.cjs
 electron scripts/import-edit-test.cjs
 electron scripts/formatting-test.cjs
@@ -321,6 +339,8 @@ The original architecture illustration uses the [Itim](https://github.com/google
 
 ## Project map
 
+- lib/appearance.cjs stores the native theme preference before the window opens. ui/style.css supplies shared colours for the editor and all workspaces.
+- ui/app-updates.js and lib/updates.cjs handle manual GitHub release checks, download verification and the Finder handoff.
 - ui/draft-tools.js handles checking a selection or draft and saving files. lib/proofread.cjs starts a dedicated local worker in lib/proofreader.mjs on demand. The worker releases its dictionary after 45 seconds of inactivity.
 - lib/word-sources.cjs manages private originals. lib/import-word.cjs and lib/word-structure.cjs read styled text and objects. ui/word-state.js keeps references aligned through edits, and ui/word-view.js displays them. lib/word-roundtrip.cjs updates the original XML in a worker and verifies the result.
 - lib/draft-files.cjs remembers native file choices and checks for external changes before replacement. lib/document-formats.cjs builds the four formats and lib/print.html provides the PDF layout in an isolated printing view.

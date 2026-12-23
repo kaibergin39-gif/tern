@@ -73,7 +73,7 @@ nav,
   padding-block: 8px;
 }
 .workspace {
-  background: #f8f8f3;
+  background: light-dark(#f8f8f3, var(--light));
 }
 .recent button span {
   max-width: 135px;
@@ -109,7 +109,7 @@ aside {
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  border: 2px solid #c6d9cd;
+  border: 2px solid light-dark(#c6d9cd, var(--edge));
   border-right-color: var(--pine);
   animation: turn 0.8s linear infinite;
 }
@@ -127,7 +127,7 @@ aside {
   opacity: 1;
 }
 .option[disabled]:hover {
-  background: white;
+  background: light-dark(white, var(--surface));
   box-shadow: none;
 }
 .option .working {
@@ -140,8 +140,8 @@ progress {
 #saveError,
 .warning {
   font-size: 14px;
-  color: #8e3617;
-  background: #fbe8d6;
+  color: light-dark(#8e3617, var(--error));
+  background: light-dark(#fbe8d6, var(--error-bg));
   padding: 10px 15px;
   border-radius: 9px;
   overflow-wrap: anywhere;
@@ -155,10 +155,11 @@ progress {
   z-index: 10;
 }
 .danger {
-  background: #993e24;
+  color: light-dark(white, #3c1a0f);
+  background: light-dark(#993e24, #f8a88d);
 }
 .danger:hover:not(:disabled) {
-  background: #812c12;
+  background: light-dark(#812c12, #ffc0a8);
 }
 .rule blockquote,
 dialog .muted,
@@ -242,7 +243,7 @@ dialog > .muted {
   color: inherit;
 }
 #draft::selection {
-  background: #ffdeae;
+  background: light-dark(#ffdeae, var(--selection));
 }
 .examples {
   display: flex;

@@ -5,8 +5,8 @@ dialog.pj-chooser {
 .pj-welcome,
 .pj-resume,
 .pj-banner {
-  background: #eef1e9;
-  border: 1px solid #d6e0d4;
+  background: light-dark(#eef1e9, #192e2c);
+  border: 1px solid light-dark(#d6e0d4, #35514a);
   border-radius: 14px;
   position: relative;
   isolation: isolate;
@@ -69,10 +69,10 @@ dialog.pj-chooser {
 }
 .pj-resume .quiet {
   padding: 8px 11px;
-  background: #eef1e9c9;
+  background: light-dark(#eef1e9c9, #192e2cd9);
 }
 .pj-resume .quiet:hover {
-  background: #fff;
+  background: light-dark(#fff, var(--hover));
 }
 .pj-buttons {
   flex-wrap: wrap;
@@ -180,7 +180,7 @@ dialog.pj-chooser #pj-search {
   overflow-wrap: anywhere;
 }
 .pj-kicker .ib {
-  border: 1px solid #cdd9ce;
+  border: 1px solid light-dark(#cdd9ce, var(--edge));
   width: 31px;
   min-height: 26px;
   padding: 3px 4px;
@@ -188,7 +188,7 @@ dialog.pj-chooser #pj-search {
   border-radius: 6px;
 }
 .pj-kicker .ib:hover {
-  background: #fff;
+  background: light-dark(#fff, var(--hover));
 }
 .pj-groups {
   display: grid;
@@ -203,8 +203,8 @@ dialog.pj-chooser #pj-search {
   font-size: 25px;
 }
 .pj-group + .pj-group .pj-icon {
-  background: #f8efdf;
-  color: #87592c;
+  background: light-dark(#f8efdf, var(--warning-bg));
+  color: light-dark(#87592c, var(--warning));
 }
 .pj-empty {
   padding: 30px clamp(16px, 1.8vw, 25px);
@@ -247,7 +247,7 @@ dialog.pj-chooser #pj-search {
   color: var(--rust);
 }
 .pj-danger:hover {
-  background: #faeae3;
+  background: light-dark(#faeae3, var(--error-bg));
 }
 dialog.pj-reading {
   width: min(728px, 94vw);
@@ -271,8 +271,8 @@ dialog.pj-reading[open] {
   margin-top: 5px;
 }
 .pj-warning {
-  background: #fbefdb;
-  color: #774524;
+  background: light-dark(#fbefdb, var(--warning-bg));
+  color: light-dark(#774524, var(--warning));
   padding: 10px 13px;
   font-size: 14px;
   line-height: 1.42;
@@ -290,7 +290,7 @@ dialog.pj-reading[open] {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
-  background: #fff;
+  background: light-dark(#fff, var(--surface));
   padding: 23px 28px;
   border-radius: 9px;
 }

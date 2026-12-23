@@ -1,4 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 156" preserveAspectRatio="xMidYMax slice">
+ <style>
+  @media (prefers-color-scheme: dark) {
+   #fade stop { stop-color: #1a2828 }
+   circle { fill: #ffda9d }
+   [fill="#4a786d"] { fill: #b6dacc }
+   [fill="#cee0d6"] { fill: #386063 }
+   [fill="#aecbc0"] { fill: #345754 }
+   [fill="#90b5a9"] { fill: #2b4a47 }
+   [fill="#c6dfd8"] { fill: #326262 }
+   [stroke="#fef8e4"] { stroke: #e5c597 }
+   [fill="#a2c3b9"] { fill: #2b534e }
+   [fill="#57897d"] { fill: #22423f }
+   [fill="#4e7e73"] { fill: #203d39 }
+   [fill="#386a61"] { fill: #112e2b }
+  }
+ </style>
  <defs>
   <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#eef1e9" stop-opacity="0"/><stop offset="1" stop-color="#eef1e9"/></linearGradient>
   <path id="tern" d="M0 5Q6 1 11 5Q14 1 23 0Q15 3 12 7L10 7Q5 4 0 5"/>

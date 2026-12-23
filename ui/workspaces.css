@@ -8,8 +8,8 @@ aside .projectSwitch {
   width: 100%;
   margin-bottom: 18px;
   padding: 10px 12px;
-  background: #fffefa;
-  border: 1px solid #d6dfd4;
+  background: light-dark(#fffefa, var(--surface));
+  border: 1px solid light-dark(#d6dfd4, var(--edge));
 }
 .projectSwitch span,
 .projectSwitch b {
@@ -25,7 +25,7 @@ aside .projectSwitch {
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #56716b;
+  color: light-dark(#56716b, var(--muted));
 }
 .projectSwitch b {
   font-size: 14px;
@@ -35,7 +35,7 @@ aside .projectSwitch {
 .navSplit {
   margin: 12px 0 1px;
   padding: 16px 13px 2px;
-  border-top: 1px solid #d9dfd5;
+  border-top: 1px solid light-dark(#d9dfd5, var(--line));
 }
 .projectTrail {
   color: var(--muted);
@@ -96,7 +96,7 @@ aside .projectSwitch {
   gap: 12px;
   flex-wrap: wrap;
   padding: 16px;
-  background: white;
+  background: light-dark(white, var(--surface));
   border: 1px solid var(--line);
   border-radius: 12px;
   margin-bottom: 20px;

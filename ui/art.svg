@@ -1,4 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 900" preserveAspectRatio="xMidYMid slice">
+<style>
+  @media (prefers-color-scheme: dark) {
+    #sky stop:first-child { stop-color: #10232d }
+    #sky stop:last-child { stop-color: #427274 }
+    #sun stop:first-child { stop-color: #f9d098 }
+    #sun stop:last-child { stop-color: #ffe4ab }
+    #bay stop:first-child { stop-color: #3a7276 }
+    #bay stop:nth-child(2) { stop-color: #20505c }
+    #bay stop:last-child { stop-color: #0c303e }
+    [fill="#fff4d8"] { fill: #c9d8c8 }
+    [fill="#bcd5bc"], [fill="#bac1ae"], [fill="#b7c8ad"] { fill: #477576 }
+    [fill="#7c9b96"], [fill="#71959a"], [fill="#658181"] { fill: #2c555a }
+    [fill="#447463"], [fill="#648255"] { fill: #234f48 }
+    [fill="#4c7986"] { fill: #22535a }
+  }
+</style>
 <defs>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f0e5c9"/><stop offset="1" stop-color="#ffeac4"/></linearGradient>
 <linearGradient id="sun" x2=".1" y2="1"><stop stop-color="#df4925"/><stop offset="1" stop-color="#f88544"/></linearGradient>

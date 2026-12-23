@@ -105,6 +105,12 @@ const manuscript = (() => {
           const dom = document.createElement('span');
           dom.dataset.type = JSON.stringify(mark.attrs.type);
           TernFormat.display(dom, null, mark.attrs.type);
+          // Lift dark Word ink for this display only. Keep the original colour
+          // in the mark, clipboard metadata and all file and print paths.
+          if (mark.attrs.type.color) {
+            const ink = '#' + mark.attrs.type.color;
+            dom.style.color = 'light-dark(' + ink + ', oklch(from ' + ink + ' max(l, 0.81) c h))';
+          }
           return { dom, contentDOM: dom };
         },
       },

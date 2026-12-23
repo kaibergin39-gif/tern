@@ -28,6 +28,7 @@ const btn = (a, t = '', icon = '', cls = '', attr = '') =>
   t +
   '</button>';
 const ib = (a, t, ic) => btn(a, '', ic, 'ib', 'aria-label="' + esc(t) + '" title="' + esc(t) + '"');
+icons.Moon = '<path d="M20.7 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z"/>';
 const brand =
   '<div class="brand"><svg aria-hidden="true" width="44" height="37" viewBox="0 0 62 49"><path fill="#124f49" d="M1 3Q22 4 34 21Q47 11 61 12Q48 16 40 28Q35 36 23 35L8 46L15 34L2 36L20 26Q14 13 1 3"/><path fill="#fbfaf5" d="M12 9L34 28L24 25Z"/><path fill="#da653c" d="M43 23l14 1-17 4z"/></svg>Tern</div>';
 const example = [
@@ -181,6 +182,7 @@ function fail(error) {
 }
 function close() {
   if (dlg.open) {
+    appUpdates.cancel();
     draftTools.dismiss();
     dlg.close();
   }
@@ -264,7 +266,7 @@ function welcome() {
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 3.0</span><span>' +
+    '<span class="demo"><i></i> Tern 3.1</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -636,13 +638,51 @@ function voices() {
       '</div>',
   );
 }
+function appearanceControl() {
+  const options = [
+    ['system', 'System', 'Monitor'],
+    ['light', 'Light', 'Sun'],
+    ['dark', 'Dark', 'Moon'],
+  ];
+  return (
+    '<div class="paper appearance"><div><b id="appearance-label">Appearance</b>' +
+    '<p class="muted" id="appearance-help">System follows your Mac’s appearance.</p></div>' +
+    '<div class="appearance-options" role="radiogroup" aria-labelledby="appearance-label" aria-describedby="appearance-help">' +
+    options
+      .map(
+        ([value, label, icon]) =>
+          '<label><input type="radio" name="appearance" value="' +
+          value +
+          '"' +
+          (device.appearance === value ? ' checked' : '') +
+          '><span>' +
+          ico(icon, 17) +
+          label +
+          '</span></label>',
+      )
+      .join('') +
+    '</div></div>'
+  );
+}
+function reflectAppearance(value) {
+  if (!device) return;
+  device.appearance = value;
+  for (const input of document.querySelectorAll('input[name="appearance"]'))
+    input.checked = input.value === value;
+}
 function settings() {
   return inner(
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 3.0 · ' + device.chip + ' · ' + device.memory + ' GB memory',
-    modelCard() +
+    'Tern 3.1 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    appearanceControl() +
+      '<div class="paper update-preference"><div><b>App updates</b>' +
+      muted('Checks GitHub only when you ask. No writing is sent.') +
+      '</div>' +
+      btn('update:check', 'Check for updates', 'RefreshCw', 'outline small') +
+      '</div>' +
+      modelCard() +
       '<div class="paper setlist">' +
       row(
         'CloudOff',
@@ -916,6 +956,7 @@ async function act(key) {
   if (busy && a !== 'stop' && a !== 'pauseReading') return;
   if (page === 'editor' && d && !dlg.open && !canLeaveComment(a)) return;
   if (page === 'instructions' && !['close', 'mdAbandon', 'mdCopyLocal'].includes(a) && !flushFile()) return;
+  if (a === 'update') return appUpdates.run(k);
   if (page === 'editor' && d?.word && a.startsWith('word-')) return wordView.act(a, k);
   if (page === 'editor' && d && a === 'fmt') return manuscript.format(k);
   if (page === 'editor' && d && Object.hasOwn(draftTools.actions, a)) return draftTools.actions[a](k);
@@ -1258,6 +1299,15 @@ document.addEventListener('click', (e) => {
   if (button && !button.disabled) dispatch(button.dataset.a);
 });
 document.addEventListener('change', async (e) => {
+  if (e.target.matches('input[name="appearance"]')) {
+    try {
+      await api.setAppearance(e.target.value);
+    } catch {
+      reflectAppearance(device.appearance);
+      say('Could not save your appearance. Check available storage and permissions.');
+    }
+    return;
+  }
   if (busy) return;
   const f = e.target,
     t = f.dataset;
@@ -1304,6 +1354,16 @@ document.addEventListener('input', (e) => {
   if (page === 'editor' && !busy && el.id !== 'draft') onEditorInput(el, e);
 });
 api.onStatus((event) => {
+  if (event.updateProgress) return appUpdates.progress(event.updateProgress);
+  if (event.menu === 'checkForUpdates') {
+    if (!device || busy || (dlg.open && !dlg.classList.contains('pj-chooser')))
+      return say('Finish the current task before checking for updates.');
+    if (dlg.open) close();
+    return dispatch('update:check');
+  }
+  if (event.appearance) return reflectAppearance(event.appearance);
+  if (event.appearanceError)
+    return say('Could not save your appearance. Check available storage and permissions.');
   if (event.type === 'training') return voiceTraining.progress(event);
   if (event.menu === 'saveDraft' && page === 'instructions' && !dlg.open) return flushFile();
   if (event.menu === 'undo' || event.menu === 'redo') return menuHistory(event.menu);

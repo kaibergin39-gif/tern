@@ -42,28 +42,28 @@
   min-width: 0;
 }
 :is(#draft, .pj-pageText).word-grid > .word-cell {
-  border-right: 1px solid #c8d8d1;
+  border-right: 1px solid light-dark(#c8d8d1, var(--edge));
   padding: 5px 10px;
   font-size: 0.9em;
   line-height: 1.42;
   margin: 0;
   overflow-wrap: anywhere;
   min-height: 1.9em;
-  background: #fff;
+  background: light-dark(#fff, var(--surface));
 }
 :is(#draft, .pj-pageText).word-grid > .word-cell-left {
-  border-left: 1px solid #c8d8d1;
+  border-left: 1px solid light-dark(#c8d8d1, var(--edge));
 }
 :is(#draft, .pj-pageText).word-grid > .word-cell-bottom {
-  border-bottom: 1px solid #c8d8d1;
+  border-bottom: 1px solid light-dark(#c8d8d1, var(--edge));
 }
 :is(#draft, .pj-pageText).word-grid > .word-head {
-  color: #214940;
-  background: #edf4ef;
+  color: light-dark(#214940, var(--green));
+  background: light-dark(#edf4ef, var(--tint));
   font-weight: 600;
 }
 :is(#draft, .pj-pageText).word-grid > .word-cell-top.word-head {
-  border-top: 1px solid #c8d8d1;
+  border-top: 1px solid light-dark(#c8d8d1, var(--edge));
   margin-top: 8px;
 }
 :is(#draft, .pj-pageText).word-grid > .word-cell-bottom + :not(.word-cell) {
@@ -78,8 +78,8 @@
     650 0.65em/1.05 system-ui,
     sans-serif;
   vertical-align: super;
-  background: #e2eee8;
-  color: #075749;
+  background: light-dark(#e2eee8, var(--selected));
+  color: light-dark(#075749, var(--pine));
   padding: 0.03em 0.27em;
   border: none;
   margin: 0 0.09em;
@@ -88,7 +88,7 @@
   user-select: none;
 }
 .word-note-ref:is(button):hover {
-  outline: 1px solid #518b7a;
+  outline: 1px solid light-dark(#518b7a, var(--pine));
 }
 :is(#draft, .pj-pageText) .word-image {
   display: inline-block;
@@ -110,7 +110,7 @@
   height: auto;
 }
 button.word-image:hover {
-  outline: 2px solid #598f7e;
+  outline: 2px solid light-dark(#598f7e, var(--pine));
   outline-offset: 3px;
 }
 .word-unavailable {
@@ -119,8 +119,8 @@ button.word-image:hover {
     14px/1.45 system-ui,
     sans-serif;
   padding: 14px;
-  background: #e8f0ea;
-  color: #335751;
+  background: light-dark(#e8f0ea, var(--tint));
+  color: light-dark(#335751, var(--muted));
 }
 .word-entries {
   max-height: 42vh;
@@ -129,11 +129,14 @@ button.word-image:hover {
 .word-entry {
   width: 100%;
   justify-content: flex-start;
-  background: #fff;
+  background: light-dark(#fff, var(--raised));
   gap: 14px;
   text-align: left;
   border: 1px solid var(--line);
   margin: 4px 0;
+}
+.word-entry:hover {
+  background: light-dark(#fff, var(--hover));
 }
 .word-entry b {
   flex: none;

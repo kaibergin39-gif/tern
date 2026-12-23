@@ -58,7 +58,7 @@
   border-radius: 13px;
   padding: 17px;
   text-align: left;
-  background: white;
+  background: light-dark(white, var(--surface));
   width: 100%;
   align-items: flex-start;
   justify-content: flex-start;
@@ -68,16 +68,16 @@
   margin-top: 10px;
 }
 .readMethod:hover {
-  border-color: #85ad9c;
+  border-color: light-dark(#85ad9c, var(--pine));
 }
 .readMethod[aria-pressed='true'] {
-  background: #edf5ef;
-  border-color: #85ad9c;
+  background: light-dark(#edf5ef, var(--selected));
+  border-color: light-dark(#85ad9c, var(--pine));
   color: var(--green);
 }
 .readMethod[aria-pressed='true'] .radioMark {
   background: var(--pine);
-  color: white;
+  color: light-dark(white, var(--on-accent));
   border-color: var(--pine);
 }
 .readMethod small {
@@ -130,15 +130,15 @@
   width: 10px;
   height: 10px;
   border-radius: 100%;
-  border: 1px solid #acbdb4;
+  border: 1px solid light-dark(#acbdb4, #75958b);
 }
 .readPhases li.now {
   color: var(--pine);
   font-weight: 620;
 }
 .readPhases li.now:before {
-  background: #d36a43;
-  border-color: #d36a43;
+  background: light-dark(#d36a43, var(--rust));
+  border-color: light-dark(#d36a43, var(--rust));
 }
 .readPhases li.past:before {
   background: var(--pine);
@@ -199,10 +199,10 @@
   grid-template-columns: clamp(174px, 16vw, 206px) minmax(0, 1fr) clamp(267px, 26vw, 342px);
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: white;
+  background: light-dark(white, var(--surface));
   overflow: hidden;
   height: var(--boardHeight);
-  box-shadow: 0 2px 6px #143b2e04;
+  box-shadow: 0 2px 6px light-dark(#143b2e04, #0002);
 }
 .reviewBoard.wideSheet {
   grid-template-columns: clamp(174px, 16vw, 206px) minmax(0, 1fr);
@@ -216,7 +216,7 @@
 .categories {
   display: flex;
   flex-direction: column;
-  background: #f5f6ef;
+  background: light-dark(#f5f6ef, var(--light));
   border-right: 1px solid var(--line);
   padding: 19px 11px 16px;
   overflow: auto;
@@ -232,7 +232,7 @@
 }
 .categories nav button {
   gap: 9px;
-  color: #365752;
+  color: light-dark(#365752, var(--ink));
   font-size: 14px;
   font-weight: 510;
   padding: 12px 9px;
@@ -251,11 +251,11 @@
   margin: 0 0 0 auto;
 }
 .categories nav button:hover {
-  background: #e8eee8;
+  background: light-dark(#e8eee8, var(--hover));
 }
 .categories nav button[aria-pressed='true'] {
-  background: #dcece3;
-  color: #0f5145;
+  background: light-dark(#dcece3, var(--selected));
+  color: light-dark(#0f5145, var(--green));
   font-weight: 650;
 }
 .ruleSheet {
@@ -284,7 +284,7 @@
   margin: 0;
 }
 .ruleSheet .sourceTabs {
-  background: white;
+  background: light-dark(white, var(--raised));
   border-color: var(--line);
   padding: 0 12px 0 20px;
   gap: 10px;
@@ -338,14 +338,14 @@
   grid-template-columns: 18px minmax(0, 1fr) auto;
   gap: 12px;
   padding: 16px 19px;
-  border-bottom: 1px solid #e6e8df;
+  border-bottom: 1px solid light-dark(#e6e8df, var(--line));
   align-items: start;
 }
 .findingRow:hover {
-  background: #f8faf6;
+  background: light-dark(#f8faf6, var(--hover));
 }
 .findingRow.picked {
-  background: #eff6f0;
+  background: light-dark(#eff6f0, var(--selected));
   box-shadow: inset 3px 0 var(--pine);
 }
 .findingRow input[type='checkbox'] {
@@ -371,30 +371,30 @@
   flex-wrap: wrap;
   font-size: 14.5px;
   font-weight: 655;
-  color: #193d37;
+  color: light-dark(#193d37, var(--ink));
 }
 .findingTitle .badge {
   font:
     580 11px/1.35 DM,
     sans-serif;
-  color: #4a665d;
-  background: #e6eee6;
+  color: light-dark(#4a665d, var(--green));
+  background: light-dark(#e6eee6, var(--tint));
   margin: 0;
   border-radius: 5px;
   padding: 2px 6px;
 }
 .findingTitle .badge.model {
-  color: #8f4322;
-  background: #faecdd;
+  color: light-dark(#8f4322, var(--warning));
+  background: light-dark(#faecdd, var(--warning-bg));
 }
 .ruleSentence {
   font-size: 14.5px;
   line-height: 1.5;
   font-weight: 430;
-  color: #294440;
+  color: light-dark(#294440, var(--ink));
 }
 .excluded .ruleSentence {
-  color: #627571;
+  color: light-dark(#627571, var(--muted));
 }
 .excluded .findingTitle {
   color: var(--muted);
@@ -417,8 +417,8 @@
   line-height: 1.55;
 }
 .rawReminder {
-  background: #fffaed;
-  border-bottom: 1px solid #ece6d7;
+  background: light-dark(#fffaed, var(--warning-bg));
+  border-bottom: 1px solid light-dark(#ece6d7, #635438);
 }
 .emptyRules {
   margin-top: 20px;
@@ -429,7 +429,7 @@
 }
 #whyRule {
   padding: 21px 22px;
-  background: #fcfbf6;
+  background: light-dark(#fcfbf6, var(--light));
   border-left: 1px solid var(--line);
   overflow: auto;
   overflow-wrap: anywhere;
@@ -459,7 +459,7 @@
 }
 .excerpt > div {
   gap: 7px;
-  color: #48645e;
+  color: light-dark(#48645e, var(--muted));
 }
 .excerpt b {
   font-weight: 620;
@@ -468,7 +468,7 @@
 #whyRule blockquote {
   margin: 9px 0 6px;
   padding: 0 0 0 12px;
-  border-left: 2px solid #9ab8a7;
+  border-left: 2px solid light-dark(#9ab8a7, #75958b);
   font: 400 17px/1.48 var(--serif);
   color: var(--ink);
   white-space: pre-wrap;
@@ -518,7 +518,7 @@
   overflow: auto;
 }
 .contextQuote mark {
-  background: #fbe2b8;
+  background: light-dark(#fbe2b8, var(--selection));
   color: var(--ink);
 }
 .readingReport h3 {

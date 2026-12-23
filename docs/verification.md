@@ -1,4 +1,4 @@
-# Tern 3.0 verification
+# Tern 3.1 verification
 
 **Status — Apple silicon preview.** The app was assembled and tested on Linux x86-64. It has ad hoc code signatures. No Apple Developer ID signing or notarisation was performed. A native device test is required before calling this a production release.
 
@@ -6,8 +6,10 @@
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
-| Node 24 test suite | 287 passed, 0 skipped | Project imports, formatting, style range updates, proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
+| Node 24 test suite | 301 passed, 0 skipped | Project imports, formatting, style range updates, proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
 | Python worker tests | 6 passed, 0 skipped | Mask boundaries, example size and input checks, pressure guard, restricted paths, real 4-bit MLX updates and adapter reload on a small synthetic Qwen3 |
+| Appearance | Passed | Linux Electron with System, Light and Dark. Checked Settings, View menu, four cold starts, project chooser, editing and caret persistence, Word text contrast, tables, notes, images and an identical unchanged Word save. Nine PDF pages rendered identically in light and dark. Also inspected setup, instruction editing, review and training. |
+| Update checks | Passed | Queried GitHub on demand from a simulated 2.9 installation, downloaded the real 3.0 ZIP, verified the checksum, compared all bytes and reused the saved ZIP. Synthetic tests cover release ordering, approved hosts, size caps, digest errors, failure cleanup, conflicting filenames and cancellation. The packaged Electron interface was checked at 960 × 620 with stubbed HTTPS and Finder, including cancellation, corrupt-file recovery, retry and draft preservation. The macOS quarantine step and Finder handoff need a native device test. |
 | Offline English proofreading | Passed | Linux Electron with the bundled Harper worker. Checked selected text and a complete draft, all three suggestion categories, spelling preference, applying or skipping edits, comment anchors, undo and redo. Worker tests also covered Unicode spans, long documents, cancellation and all four dialects. |
 | Word document preservation | Passed | A synthetic illustrated .docx kept its exact bytes on an untouched save. Edited a footnote, prose, nested item and table cell, resized the image and compared the uncompressed parts. Checked undo, redo, moving the source, external conflicts, relaunch, attachment removal and cleanup. LibreOffice, python-docx and Pandoc independently opened the edited document. |
 | Word safeguards | Passed | Corrupt snapshot recovery, link refusal, active content rejection, cropped and hidden picture placeholders, ambiguous edits, signed packages, original image bytes, note positions and multi-paragraph notes with line breaks. |
@@ -19,7 +21,7 @@
 | Desktop writing and revisions | Passed | Real Qwen3 4B GGUF on Linux. Upgraded a V1 library, rewrote the second occurrence of a bold passage, checked anchored comments and emphasis, reloaded and saved the draft to plain text. The 1.7B generation, editorial review and V2 Markdown upgrade runs were checked in 2.6. |
 | Desktop training interface | Passed | Linux Electron, real renderer and host IPC, real persistence, fixture model process. Exercised blind voting, saving a version, selecting it independently of instructions across drafts, reload, review and switching back to a base model. |
 | npm audit | No known advisories reported | Checked both the production dependencies alone and the full npm graph including the editor build tools. |
-| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 96 packaged files with source. No model or user library is in the archive. |
+| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 99 packaged files with source. No model or user library is in the archive. |
 
 All tests used synthetic or fictional material. The Linux Electron runs used the headless test runner with OS sandboxing disabled for that process. The build keeps renderer sandboxing, context isolation, no Node bridge beyond the explicit preload methods, a restrictive content security policy, and denied renderer networking. OS isolation still needs verification on macOS. No test establishes absence of security issues.
 
@@ -29,7 +31,7 @@ A 399,810-character synthetic manuscript used 1,967 styled paragraphs and 5,146 
 
 In a previous Linux test with synthetic prose, the proofreader found a typo near the end of 399,938 characters in about 7.3 seconds. A separate 400,000-character document test recovered the manuscript in Word format using python-docx. All 82,464 words matched pdftotext extraction across 150 PDF pages. These are individual checks on Linux. Results on macOS may differ.
 
-The small numerical test was rerun for 3.0. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
+The small numerical test was rerun for 3.1. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
 
 - The installer checks covered the pinned runtime and 40 distribution wheel hashes and reconstructed the Apple silicon runtime files on Linux. Prompt token sequences matched the two pinned Qwen3 templates for three conversation structures each.
 
@@ -39,6 +41,9 @@ The small numerical test was rerun for 3.0. Full-size worker experiments, runtim
 - The application serialises model work and releases the GGUF engine before launching MLX. The MLX worker checks the longest example before updating, watches memory pressure, and limits its allocation budget. Pausing keeps the process resident. For a memory problem, stop the job. The app may still encounter operating-system memory limits.
 
 ## Required Mac checks
+
+- On macOS, toggle the system appearance with Tern open. Confirm System tracks changes and fixed Light or Dark stays selected. Check the native title bar and menus and compare a printed PDF.
+- Check for updates from both Settings and the Tern menu. Verify the download in Finder, confirm the ZIP has a quarantine attribute, leave it in place and follow normal macOS installation checks.
 
 1. On a clean Apple silicon Mac, verify the ZIP checksum and inspect the app with macOS codesign and Gatekeeper. Try a new library and a backed-up 2.6 library. Confirm My writing contains prior drafts and each draft retains its model and instructions. Quit completely, relaunch and switch projects. Test native file chooser cancellation, replacement prompts and shortcuts. Check the Word document in Pages or Word and the PDF in Preview. Test the checker with Wi-Fi off.
 2. On macOS 14 or newer, run the helper as a normal user. Check the online path and a staged offline transfer. Verify that missing or modified files prevent loading.
