@@ -165,7 +165,7 @@ const projects = (() => {
       (isFile
         ? '<p class="pj-hint">' +
           ico('LockKeyhole', 15) +
-          '<span>Open a file in Write to edit a copy. Your originals stay untouched. Attachments stay out of instructions and training.</span></p>'
+          '<span>Tern keeps Word originals on this Mac, including embedded content and metadata. Open a file in Write to edit a copy.</span></p>'
         : '') +
       '</section>'
     );
@@ -294,12 +294,13 @@ const projects = (() => {
         const attachment = { id: uid(), title, text, type };
         if (['MD', 'MARKDOWN', 'DOCX'].includes(type)) {
           attachment.styledImport = true;
+          if (result.word) attachment.word = result.word;
           if (result.formatting) attachment.formatting = result.formatting;
           if (result.simplified) attachment.simplified = true;
         }
         const reason =
           result.error ||
-          (!text.trim()
+          (!text.trim() && !result.word
             ? 'No readable text.'
             : text.length > 400000
               ? 'Longer than 400,000 characters.'
@@ -319,6 +320,10 @@ const projects = (() => {
       if (added) {
         touch(p);
         changed();
+      } else if (failures.length && !dirty) {
+        // Skipped imports may have staged new Word originals. A successful
+        // save prunes them too, so never discard a pending draft's source.
+        await api.finishProjectImport();
       }
     } finally {
       busy = '';
@@ -351,13 +356,15 @@ const projects = (() => {
     const linked = item.draftId && draft(item.draftId);
     const id = item.id;
     const warning =
-      item.type === 'DOCX' && !item.styledImport
-        ? 'This file was attached as plain text in an earlier version. Attach the original Word file again to bring in its formatting.'
-        : source.simplified
-          ? item.type === 'DOCX'
-            ? 'Some Word features may look different or be missing, including images and table layouts. Check the preview and save edits to a new file.'
-            : 'Some Markdown features appear as text. Check the preview and save edits to a new file.'
-          : '';
+      item.type === 'DOCX' && !item.word
+        ? 'Attach the original Word file again to preserve the entire document, including pictures, tables and notes.'
+        : source.word
+          ? source.simplified
+            ? 'This preview simplifies some Word features. Save as Word to keep the original layout and objects.'
+            : ''
+          : source.simplified
+            ? 'Some Markdown features appear as text. Check the preview and save edits to a new file.'
+            : '';
     modal(
       item.title,
       '<div class="pj-sourceMeta">' +
@@ -366,6 +373,7 @@ const projects = (() => {
         count(words(source.text), 'word') +
         ' · Attachment preview</div>' +
         (warning ? '<p class="pj-warning">' + esc(warning) + '</p>' : '') +
+        (source.word ? wordView.summary(source.word) : '') +
         '<div class="pj-body pj-pageText" tabindex="0" dir="auto" aria-label="Attached document"></div>' +
         '<p class="pj-where">' +
         (linked
@@ -382,6 +390,7 @@ const projects = (() => {
     );
     dlg.className = 'pj-reading';
     $('.pj-body').append(manuscript.preview(source));
+    if (source.word) wordView.preview($('.pj-body'), source);
   }
 
   function manageItem(item, isFile) {
@@ -579,6 +588,7 @@ const projects = (() => {
         const title = resume ? item.title : item.title.slice(0, 153) + ' · Copy';
         return newDraft(content.text, '', title, '', '', null, {
           formatting: content.formatting,
+          word: content.word,
           source: resume ? item : null,
         });
       }

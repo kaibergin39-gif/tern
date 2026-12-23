@@ -259,7 +259,7 @@ const manuscript = (() => {
         : kind === key;
       button.setAttribute('aria-pressed', String(!!active));
     }
-    view.dom.classList.toggle('emptyDraft', !cache.text && kind === 'p');
+    view.dom.classList.toggle('emptyDraft', !cache.word && !cache.text && kind === 'p');
   }
   function setBlock(kind, clear = false) {
     const state = view.state;
@@ -314,6 +314,27 @@ const manuscript = (() => {
       return true;
     }
     if (cmd) return false;
+    if (key === 'Tab' && cache.word) {
+      const { rows, map } = cache.word;
+      const i = $from.index(0),
+        cell = rows[map[i]]?.cell;
+      if (cell) {
+        const step = event.shiftKey ? -1 : 1;
+        for (let j = i + step; j >= 0 && j < map.length; j += step) {
+          const c = rows[map[j]]?.cell;
+          if (c?.table !== cell.table) break;
+          if (c.rowSpan !== 0 && (c.row !== cell.row || c.col !== cell.col)) {
+            const x = cache.starts[j];
+            v.dispatch(
+              state.tr
+                .setSelection(range(state.doc, cache, x, x + state.doc.child(j).textContent.length))
+                .scrollIntoView(),
+            );
+            return true;
+          }
+        }
+      }
+    }
     if (
       empty &&
       $from.parent.attrs.kind !== 'p' &&
@@ -327,9 +348,10 @@ const manuscript = (() => {
     return false;
   }
 
-  function initial(text, formatting, a, b) {
+  function initial(text, formatting, a, b, word = doc().word) {
     const tree = build(text, formatting);
     cache = read(tree);
+    cache.word = word;
     return EditorState.create({ doc: tree, selection: range(tree, cache, a, b) });
   }
   function capacity(text) {
@@ -350,13 +372,24 @@ const manuscript = (() => {
         view.updateState(old);
         return;
       }
+      try {
+        result.word = TernWord.remap(before.word, before.text, result.text, hint);
+      } catch (error) {
+        view.updateState(old);
+        say(error.message);
+        return;
+      }
       cache = result;
     }
     view.updateState(next);
     if (tr.docChanged && cache.text !== before.text) {
       ed.pendingRange = hint;
       ed.deletion = type;
-      onEditorInput(view.dom, { inputType: type || 'replace', formatting: cache.formatting });
+      onEditorInput(view.dom, {
+        inputType: type || 'replace',
+        formatting: cache.formatting,
+        word: cache.word,
+      });
     } else {
       if (tr.docChanged) {
         remember();
@@ -379,9 +412,10 @@ const manuscript = (() => {
     if (!capacity(next)) return;
     const styles = TernFormat.remap(cache.formatting, before, next, [start, end]);
     const caret = start + insert.length;
-    view.updateState(initial(next, styles, caret, caret));
+    const word = TernWord.remap(cache.word, before, next, [start, end]);
+    view.updateState(initial(next, styles, caret, caret, word));
     ed.pendingRange = [start, end];
-    onEditorInput(view.dom, { inputType, formatting: cache.formatting });
+    onEditorInput(view.dom, { inputType, formatting: cache.formatting, word: cache.word });
     paint();
   }
   function destroy() {
@@ -397,7 +431,10 @@ const manuscript = (() => {
       {
         state: initial(d.text, d.formatting, ...selection),
         editable: () => !busy,
+        decorations: (state) =>
+          (cache.decorations ??= wordView.decorations(d, state.doc, cache.word, cache, position)),
         attributes: {
+          class: d.word?.rows.some((r) => r.cell) ? 'word-grid' : '',
           spellcheck: 'false',
           'aria-label': 'Draft text',
           'aria-multiline': 'true',

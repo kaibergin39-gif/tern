@@ -13,9 +13,9 @@ for (const key of ['userData', 'sessionData', 'crashDumps']) app.setPath(key, di
 app.commandLine.appendSwitch('disable-background-networking');
 app.commandLine.appendSwitch('disable-component-update');
 
-async function pdf(name, text, formatting) {
+async function pdf(name, text, formatting, word, images) {
   const file = path.join(dir, name + '.pdf');
-  const bytes = await renderDocument('pdf', text, formatting);
+  const bytes = await renderDocument('pdf', text, formatting, word, images);
   assert.ok(Buffer.isBuffer(bytes));
   assert.equal(bytes.toString('ascii', 0, 5), '%PDF-');
   assert.equal(bytes.includes('file:///'), false);
@@ -78,6 +78,31 @@ app
     assert.match(prose, /•\s*A bag/);
     console.log('PASS formatted PDF text, bullets, sequential numbers, isolated markup and cleanup');
     console.log('PASS PDF generation, multi-page text, inert markup, independent drafts and cleanup');
+    const { makeWord, note } = require('./word-fixture.cjs');
+    const { readWord, readImages } = require('../lib/import-word.cjs');
+    const source = makeWord();
+    const imported = readWord(source, { preserve: true });
+    const { word } = imported;
+    const images = readImages(
+      source,
+      word.objects.map((o) => o.part),
+    );
+    const illustrated = await pdf('Illustrated', imported.text, imported.formatting, word, images);
+    const extracted = (await readDocument(illustrated)).text.replace(/\s+/gu, ' ');
+    assert.match(extracted, /1\.\s*Before we leave/);
+    assert.match(extracted, /2\.\s*At the channel marker/);
+    assert.match(extracted, /Check the wind/);
+    assert.ok(extracted.includes('South quay'));
+    assert.ok(extracted.includes('07:35'));
+    assert.ok(extracted.includes(note), extracted);
+    assert.ok(fs.readFileSync(illustrated).includes('/Subtype /Image'));
+    const image = word.objects.find((o) => o.kind === 'image');
+    const blocked = await pdf('Blocked', imported.text, imported.formatting, word, {
+      [image.part]: 'https://invalid.invalid/pixel.png',
+    });
+    assert.ok((await readDocument(blocked)).text.includes('[' + image.alt + ']'));
+    assert.equal(fs.readFileSync(blocked).includes('/Subtype /Image'), false);
+    console.log('PASS Word tables, nested lists, footnotes and embedded raster image in PDF');
     app.quit();
   })
   .catch((error) => {

@@ -44,6 +44,7 @@ const draftTools = (() => {
   const savedContent = (d, format) => ({
     body: d.text,
     styles: format === 'txt' ? undefined : JSON.stringify(d.formatting),
+    word: format === 'docx' || format === 'pdf' ? JSON.stringify(d.word) : undefined,
   });
   function update() {
     const button = $('.savePair [data-a="saveDraft"]');
@@ -52,6 +53,7 @@ const draftTools = (() => {
     const changed =
       !!link &&
       (doc().text !== link.body ||
+        ((link.format === 'docx' || link.format === 'pdf') && JSON.stringify(doc().word) !== link.word) ||
         (link.format !== 'txt' && JSON.stringify(doc().formatting) !== link.styles));
     button.classList.toggle('fileChanged', changed);
     button.title = link
@@ -62,7 +64,7 @@ const draftTools = (() => {
   function mount() {
     const d = doc();
     if (ed.savedFile !== undefined) return update();
-    const snapshot = { text: d.text, formatting: d.formatting };
+    const snapshot = { text: d.text, formatting: d.formatting, word: d.word };
     const editor = ed;
     ed.savedFile = null;
     api
@@ -100,9 +102,11 @@ const draftTools = (() => {
                 '</span><span><b>' +
                 label +
                 '</b><small>' +
-                (wordLayout && ext === 'md'
-                  ? 'Keeps text styles and lists. Omits Word fonts and spacing.'
-                  : desc) +
+                (doc().word && ext === 'docx'
+                  ? 'Keep the original Word document and your edits'
+                  : wordLayout && ext === 'md'
+                    ? 'Keeps text styles and lists. Omits Word fonts and spacing.'
+                    : desc) +
                 '</small></span><em>.' +
                 ext +
                 '</em>' +
@@ -114,14 +118,16 @@ const draftTools = (() => {
           .join('') +
         '</div>' +
         (link && !conflict ? '<p class="fileName">Current file · ' + esc(link.name) + '</p>' : '') +
-        '<p class="toolNote">The draft includes pending edits. Comments and notes stay in Tern. Next time, Save updates the file you choose here.</p>',
+        (doc().word
+          ? '<p class="toolNote"><b>Word keeps the original package</b>, including images, tables, footnotes, existing Word comments, tracked changes and document metadata. PDF uses Tern’s layout with notes at the end. Markdown and text simplify the document. Tern comments stay private.</p>'
+          : '<p class="toolNote">The draft includes pending edits. Comments and notes stay in Tern. Next time, Save updates the file you choose here.</p>'),
     );
     dlg.className = 'documentDialog';
   }
   async function saveToFile(format = null) {
     if (saving || !save()) return;
     const d = doc(),
-      snapshot = { text: d.text, formatting: d.formatting };
+      snapshot = { text: d.text, formatting: d.formatting, word: d.word };
     saving = true;
     try {
       modal('Saving draft', '<div class="toolWait" role="status">' + busyLabel + '</div>');

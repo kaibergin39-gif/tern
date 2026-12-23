@@ -73,6 +73,7 @@ function handle(name, fn) {
 function wire() {
   const onboarding = new VoiceSetup(store, harness);
   const documents = new DraftFiles(data);
+  const originals = new (require('./lib/word-sources.cjs').WordSources)(data);
   const checker = new Proofreader();
   app.on('will-quit', () => checker.cancel());
   const currentDraft = (id) => {
@@ -95,7 +96,22 @@ function wire() {
       });
       return canceled ? null : filePath;
     };
-    return documents.save(currentDraft(id), format, choose, renderDocument);
+    const draft = currentDraft(id);
+    return documents.save(draft, format, choose, async (kind, text, formatting) => {
+      if (draft.word && kind === 'docx') return originals.render(draft);
+      if (draft.word && kind === 'pdf')
+        return renderDocument(kind, text, formatting, draft.word, await originals.images(draft.word));
+      return renderDocument(kind, text, formatting);
+    });
+  });
+  handle('wordImages', ({ id, source }) => {
+    const state = store.read();
+    const project = state?.projects?.find((p) => p.id === state.project);
+    const item =
+      project?.files.find((f) => f.id === id) ||
+      state?.drafts.find((d) => d.id === id && d.id === state.active && d.projectId === project?.id);
+    if (!item?.word || item.word.source !== source) throw Error('Open the Word file in its own project.');
+    return originals.images(item.word);
   });
   handle('proofread', ({ id, start, end, dialect }) => {
     const draft = currentDraft(id);
@@ -202,6 +218,7 @@ function wire() {
   });
   handle('initial', () => {
     const state = store.read();
+    if (state && !opening) originals.prune(state);
     harness.load(state);
     return {
       state,
@@ -320,7 +337,7 @@ function wire() {
       for (const file of filePaths) {
         try {
           results.push({
-            ...(await readDocument(file, { project })),
+            ...(await readDocument(file, { project, sources: originals })),
             type: path.extname(file).slice(1).toUpperCase(),
           });
         } catch (error) {
@@ -331,6 +348,10 @@ function wire() {
     } finally {
       opening = false;
     }
+  });
+  handle('finishProjectImport', () => {
+    const state = store.read();
+    if (state && !opening) originals.prune(state);
   });
   handle('export', async ({ title, text }) => {
     if (typeof text !== 'string' || text.length > 400000) throw new Error('Select a shorter draft.');
@@ -359,6 +380,7 @@ function wire() {
       harness.saved({ ...state, eraseBackup });
       training.saved({ ...state, eraseBackup });
       documents.prune({ ...state, eraseBackup });
+      if (!opening || eraseBackup) originals.prune(state);
       if (eraseBackup) checker.cancel();
       e.returnValue = '';
     } catch (error) {

@@ -49,6 +49,7 @@ const projectState = (() => {
   }
   function sameAttachment(a, b) {
     return (
+      a.word?.source === b.word?.source &&
       a.text === b.text &&
       a.type === b.type &&
       !!a.styledImport === !!b.styledImport &&

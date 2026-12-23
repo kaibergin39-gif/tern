@@ -1,6 +1,6 @@
 # Tern
 
-An offline writing studio for Apple silicon. **Tern 2.9** opens Word and Markdown project files as editable drafts with formatting. Build your own instructions, optionally train a local model and choose either or both for each draft.
+An offline writing studio for Apple silicon. **Tern 3.0** lets you edit Word documents with images, tables, footnotes and nested lists. It also opens formatted Markdown drafts. Build your own instructions, optionally train a local model and choose either or both for each draft.
 
 **Release status** — This is an ad hoc signed test build. Native Mac launch, the optional installer and Metal performance on a 16 GB Air still need device verification. No Apple notarisation or Developer ID signing is included. See [getting started](START-HERE.txt) and [verification notes](docs/verification.md).
 
@@ -21,21 +21,34 @@ Open Tern and choose **Create project**. On your next launch, **Continue** reope
 ## Edit an existing document
 
 1. In **Project files**, choose **Attach files** and select a Word (.docx) or Markdown (.md or .markdown) document.
-2. Click the attached file to preview it. **Open in Write** creates a separate draft. You can edit, proofread and comment on it immediately, even without a model.
+2. Click the attached file to [preview it](docs/import-preview.png). **Open in Write** creates a separate draft. You can edit, proofread and comment on it immediately, even without a model.
 3. Reopen the draft directly, or click the attachment and choose **Continue in Write**. **New copy** starts another draft from the original attachment. Moving the file or draft to another project breaks the shortcut. Each copy remains in its own project.
-4. Save to a new file with **⌘S**. To keep Word-specific fonts and paragraph layout, choose Word or PDF.
+4. For a Word document, press **⇧⌘S** and save a new **Word (.docx)** copy. Check it in Word before replacing your original. Press **⌘S** to update the chosen copy.
 
-![Preview a Word attachment and open it in Write](docs/import-preview.png)
+**Upgrading from 2.9 or earlier** — Attach the original .docx again and open that new attachment in Write. Earlier imports lack the full Word file, so existing drafts keep their previous formatting and edits. Tern can recover Markdown formatting from older source attachments.
+
+![A Word document in Write with a picture, footnote, timetable and multilevel checklist](docs/word-editing.png)
+
+| In a Word draft | How to edit |
+| --- | --- |
+| Pictures | Click a supported image and set its width. Tern keeps the proportions and original resolution. |
+| Tables | Click a cell and edit its text. Tab and Shift-Tab move between cells. |
+| Footnotes | Click the small reference number, change the note and choose **Apply changes**. **Document details** also lists notes and pictures. |
+| Nested lists | Edit text in place or press Return for another item at the same depth. Word retains its numbering definitions and list styles. |
+
+**How Word saves work** — Tern stores a private snapshot of the whole .docx. Saving an untouched draft reproduces its original bytes. For an edited copy, Tern updates the affected Word XML and checks the resulting text, notes and object positions before writing. Untouched parts such as page settings, styles, headers, footers, pictures and relationships stay in the document. Save As keeps the source separate unless you explicitly choose to replace it.
+
+**Before sharing** — The resulting .docx can still contain original Word comments, tracked changes, hidden content, uncropped pictures, external links and author metadata. Use Word’s document inspection tools if you need to remove sensitive information. Comments and review notes you add in Tern stay in the library.
+
+**What to check in Word** — The editor approximates page layout, table styling, list markers and floating picture positions. Missing fonts use a local fallback. Embedded PNG, JPEG, GIF and WebP previews have size limits. Tern never downloads linked images. Unsupported, cropped or hidden pictures can appear as placeholders. Word retains their original data. Use Word for adding or moving objects, restructuring tables, complex fields and precise pagination. Some edits that would break protected content are blocked. Undo the structural change and edit a smaller passage. Verify complex documents in Word before relying on the result.
+
+### Other supported formatting
 
 | Source | What you can edit |
 | --- | --- |
 | Word | Six heading levels, bold, italics, underline, strikethrough, quotes, numbered and bulleted lists. Tern reads paragraph and character styles and common explicit font, size, colour, alignment, first-line indent and spacing settings. |
 | Markdown | Six heading levels, setext headings, emphasis, strikethrough, simple inline emphasis tags, block quotes and lists. Markdown syntax and paragraph separators can change on save. |
 | Plain text or PDF | Extracted text and line breaks. You can apply styles in Write. |
-
-Check the preview for complex documents. Word themes, page layout, nested lists, tables, links and code may be simplified or shown as text. Images, comments from Word, headers, footers, footnotes and embedded objects are omitted. Missing fonts use a local fallback. Tern keeps an editable version of the body and leaves the original file on disk. Keep that file for exact reproduction.
-
-**Upgrading from 2.8 or earlier** — Tern can read formatting from the Markdown source in an older attachment. Earlier Word attachments only contain extracted text. Attach the original .docx again to recover its styles. Existing drafts stay as you left them.
 
 ## Format your writing
 
@@ -58,10 +71,10 @@ You can write, check your text and save a document without downloading an AI mod
 
 | Format | Saved result |
 | --- | --- |
-| Word (.docx) | Editable heading styles, emphasis, native lists and quotes |
-| Markdown (.md) | Markdown headings, emphasis, lists and quotes |
+| Word (.docx) | Updates the original Word package for new .docx imports. Other drafts export with editable headings, emphasis, lists and quotes. |
+| Markdown (.md) | Headings, emphasis, simple lists and quotes. Word tables become text. Pictures and footnotes are omitted. |
 | Plain text (.txt) | UTF-8 text and line breaks only |
-| PDF (.pdf) | Styled A4 pages with print margins and list numbering |
+| PDF (.pdf) | Tern’s A4 layout, supported pictures, simplified tables, nested lists and notes at the end |
 
 ![Review a suggested correction without changing the rest of the draft](docs/proofread.png)
 
@@ -69,7 +82,7 @@ You can write, check your text and save a document without downloading an AI mod
 
 **Library and files.** Tern keeps autosaving in its private library. A small amber dot on Save marks edits since the last file save. Hover over Save to see the filename. Only explicit saves write to that file. If it moved or changed externally, Tern asks you to choose again. Edits made in other apps do not sync back. Deleting a draft forgets its destination and leaves the saved file on disk.
 
-**What goes into the file.** All four formats contain the current draft body, including pending edits. The draft title suggests the filename. Include it in the body if it should appear on the page. Comments, references, instructions and review history stay in Tern. For PDF, split drafts with more than 20,000 line breaks. Choose an on-device folder if you want to avoid cloud sync.
+**What goes into the file.** All four formats contain the current draft body, including pending edits. The draft title suggests the filename. Include it in the body if it should appear on the page. Tern comments, added references, instructions and review history stay in the app. Imported Word metadata and annotations stay in Word copies. For PDF, split drafts with more than 20,000 line breaks. Choose an on-device folder if you want to avoid cloud sync.
 
 **Existing Markdown drafts.** A draft with no toolbar formatting saves to Markdown exactly as typed. Once you apply styles, Tern generates Markdown from them and escapes literal Markdown characters to preserve what you see. Underline, strikethrough and overlapping emphasis may use inline HTML. Word-specific fonts and spacing are omitted. Word and PDF keep typed Markdown characters literal.
 
@@ -234,16 +247,16 @@ The shared files live in `Instructions/__craft__/` and personal files in `Instru
 
 ## Use the Mac app
 
-1. Download **Tern-2.9-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
+1. Download **Tern-3.0-Mac.zip**, verify its SHA-256 checksum and read START-HERE.txt.
 2. Expand the ZIP and move Tern.app to Applications. This personal build is ad hoc signed and has no Apple notarization. If macOS blocks an unverified developer, first check that the file is the expected download. Use Apple's instructions for opening a trusted app under System Settings → Privacy & Security. Leave system security features enabled. A managed Mac may require an administrator. A warning about damage or malware is different. Stop and check the download in that case.
 3. Create a project or continue one. Set up a model under Settings when you want generation. Confirm the results on your own writing. A smaller model can miss a request for length, perspective or tone. The 4B model is recommended on a 16 GB Mac.
 
 ## What stays on the computer
 
-- Tern stores extracted text and working data in plain text under Application Support. The separate draft-files.json stores file locations and change detection information for saved drafts. The exact folder appears in Settings. It saves snapshots by writing a temporary file before renaming it. Use FileVault and review backup settings for sensitive work.
+- Tern stores extracted text and working data in plain text under Application Support. The Word originals folder holds complete, unencrypted copies of attached .docx files. Multiple drafts can share one copy. Removing the last draft and attachment releases it. Back up the entire library. The separate draft-files.json stores file locations and change detection information for saved drafts. The exact folder appears in Settings. It saves snapshots by writing a temporary file before renaming it. Use FileVault and review backup settings for sensitive work.
 - An excerpt search ranks passages locally. In regular writing, up to three passages and approved Markdown instructions are passed to Qwen. The dedicated setup test uses the working copy only for your requested preview. Training is a separate, optional action. Tern has no account requirement, cloud inference or built-in sync.
 - Voice notes describe measurable features including sentence rhythm, point of view and punctuation. Tern samples sections of long works for these notes. Split long editing requests into passages. The model can generate up to 1,000 tokens per writing suggestion and 360 tokens per setup preview.
-- TXT, MD, Markdown, DOCX and text PDF are supported. The importer does not read Pages files, old binary DOC files, scans or source annotations. Export from Pages as Word or plain text. Maximums are 30 files per import, 20 MiB and 400,000 characters per document, 250 PDF pages, and 8 million total characters across samples, training collections, project files and drafts with some space reserved for drafting.
+- TXT, MD, Markdown, DOCX and text PDF are supported. The importer does not read Pages files, old binary DOC files or scanned text. Word annotations stay in the original package. Tern rejects known macros, active controls and embedded programs. Export from Pages as Word or plain text. Maximums are 30 files per import, 20 MiB and 400,000 characters per document, 250 PDF pages, and 8 million total characters across samples, training collections, project files and drafts with some space reserved for drafting.
 - The original writing model runs through llama.cpp on a private Unix socket, with one active request and no TCP listener. The app denies renderer network requests. There is no remote inference or fallback. The optional model download and separate training installer use HTTPS during setup. Cloud-backed folders and system backups operate separately from Tern. Choose on-disk files and a local export folder when using it offline.
 - **Settings → Erase local writing** clears saved file locations, adapters, projects, attached copies, drafts, comments, review history, notes, managed instruction files, proposals, version history and the V1 and V2 upgrade snapshots. The model, original source files, other backups, prior exports and previously stored disk blocks remain. Close the app before manually backing up or removing its data directory.
 - Versions share a local library. If switching versions, back up your work before replacing the app.
@@ -281,6 +294,7 @@ For local development use an Electron 45.8.2 executable. With Electron available
 
 ```sh
 node --test --test-isolation=none test/*.test.cjs
+electron scripts/word-roundtrip-test.cjs
 electron scripts/import-edit-test.cjs
 electron scripts/formatting-test.cjs
 electron scripts/draft-tools-test.cjs
@@ -299,7 +313,7 @@ electron scripts/instruction-test.cjs /path/to/Qwen3-4B-Instruct-2507-Q4_K_M.ggu
 
 The layer desktop test checks the craft-only start, per-draft controls, approval, persistence and review. For a UI-only run set TERN_UI_ONLY=1. Model output varies, including on the fixed sentence probe. The desktop test creates a separate test-run directory and stubs the native file chooser paths. The parser, storage, renderer and writing engine are real. Set TERN_TEST_FILE=1 to test copying the model instead of linking a fixture. The test can leave a model copy in the test directory. It does not modify the ordinary user library.
 
-The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 2.9 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
+The desktop test exercises Quick scan, inspecting evidence, toggling and refining a rule, Markdown edits and publishing a voice. The setup test exercises Deep reading, citations, model switching and reopening a saved setup. These checks can run on Linux. Tern 3.0 has not been tested on native macOS. Gatekeeper, native dialogs, Metal, thermal behaviour and memory on the target Mac still need on-device verification. Test once with Wi-Fi off, relaunch after saving and check Activity Monitor before using this build on sensitive work.
 
 ## Diagram credits
 
@@ -308,6 +322,7 @@ The original architecture illustration uses the [Itim](https://github.com/google
 ## Project map
 
 - ui/draft-tools.js handles checking a selection or draft and saving files. lib/proofread.cjs starts a dedicated local worker in lib/proofreader.mjs on demand. The worker releases its dictionary after 45 seconds of inactivity.
+- lib/word-sources.cjs manages private originals. lib/import-word.cjs and lib/word-structure.cjs read styled text and objects. ui/word-state.js keeps references aligned through edits, and ui/word-view.js displays them. lib/word-roundtrip.cjs updates the original XML in a worker and verifies the result.
 - lib/draft-files.cjs remembers native file choices and checks for external changes before replacement. lib/document-formats.cjs builds the four formats and lib/print.html provides the PDF layout in an isolated printing view.
 
 - ui/projects.js manages startup, projects, drafts, file copies and reference selection. ui/project-state.js migrates older libraries. lib/store.cjs validates project ownership and saves snapshots.

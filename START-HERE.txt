@@ -1,4 +1,4 @@
-Tern 2.9 for Apple silicon  •  Edit Word and Markdown documents
+Tern 3.0 for Apple silicon  •  Edit Word documents with pictures and tables
 
 Before opening
 Compare the SHA-256 of your download with the published checksum. If upgrading,
@@ -22,10 +22,16 @@ GGUF from its Contents/Resources folder.
    New copy starts again from the attachment. Use as reference gives an
    existing draft an excerpt instead.
 
-   Check the preview for complex layouts. Images, tables, footnotes and
-   some styles may be omitted or simplified. Save to a new file. If you
-   attached a Word file in Tern 2.8 or earlier, attach it again to import
-   its formatting. Tern can recover styles from earlier Markdown copies.
+   Upgrading from 2.9 or earlier? Attach the original .docx again and
+   open the new attachment to get its pictures, tables, notes and lists.
+   Older drafts keep their edits. Back up the whole Tern data folder.
+
+   In Word drafts, click a picture to resize it, a footnote number to
+   edit its text or a table cell to type. Tab and Shift-Tab move between
+   cells. Return continues a list at the current depth. Document details
+   lists pictures and notes. Tern approximates page layout. It may show
+   placeholders for unsupported, cropped or hidden pictures. Use Word
+   for structural changes, such as adding a table column.
 
 3. Start writing immediately. For AI help use Settings → Manage writing models
    to import or download a supported GGUF. Tern can reuse installed models.
@@ -46,12 +52,17 @@ GGUF from its Contents/Resources folder.
 5. Tern autosaves drafts in its library. To save a separate file, press
    Command S. Choose Word (.docx), Markdown (.md), plain text (.txt) or PDF.
    Next time Command S updates that file. Shift Command S opens Save As
-   for another name, folder or format. Only the draft body is included.
-   Use Word or PDF to keep Word fonts and spacing. Markdown preserves
-   headings, emphasis, lists and quotes. Plain text saves just the words
-   and line breaks. To include a title on the page, type it in the draft
-   and choose Heading 1.
-   Comments and notes stay in Tern. Use a local folder for private work.
+   for another name, folder or format. For a .docx import, save a new
+   Word copy and check it in Word before replacing your original.
+   Tern keeps a private copy of the complete Word document. Saved .docx
+   files can still include its comments, tracked changes, hidden content,
+   uncropped pictures and author details. Inspect these before sharing.
+   Comments and suggestions you add in Tern stay in Tern.
+
+   PDF uses Tern’s layout with notes at the end. Markdown and plain
+   text omit images and notes and simplify tables. To include a title
+   on the page, type it in the draft and choose Heading 1.
+   Use a local folder for private work.
    Changes in other apps do not sync back. Save As asks you to choose
    a destination again if the last file moved or changed.
 

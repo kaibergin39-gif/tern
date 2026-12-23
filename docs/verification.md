@@ -1,4 +1,4 @@
-# Tern 2.9 verification
+# Tern 3.0 verification
 
 **Status — Apple silicon preview.** The app was assembled and tested on Linux x86-64. It has ad hoc code signatures. No Apple Developer ID signing or notarisation was performed. A native device test is required before calling this a production release.
 
@@ -6,18 +6,20 @@
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
-| Node 24 test suite | 258 passed, 0 skipped | Project imports, formatting, style range updates, proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
+| Node 24 test suite | 287 passed, 0 skipped | Project imports, formatting, style range updates, proofreading, document generation, file destinations, project migration and ownership, import limits, backups, sample isolation, editorial safety, instructions, storage, per-draft adapter selection, held-out works, integrity and rollback |
 | Python worker tests | 6 passed, 0 skipped | Mask boundaries, example size and input checks, pressure guard, restricted paths, real 4-bit MLX updates and adapter reload on a small synthetic Qwen3 |
 | Offline English proofreading | Passed | Linux Electron with the bundled Harper worker. Checked selected text and a complete draft, all three suggestion categories, spelling preference, applying or skipping edits, comment anchors, undo and redo. Worker tests also covered Unicode spans, long documents, cancellation and all four dialects. |
+| Word document preservation | Passed | A synthetic illustrated .docx kept its exact bytes on an untouched save. Edited a footnote, prose, nested item and table cell, resized the image and compared the uncompressed parts. Checked undo, redo, moving the source, external conflicts, relaunch, attachment removal and cleanup. LibreOffice, python-docx and Pandoc independently opened the edited document. |
+| Word safeguards | Passed | Corrupt snapshot recovery, link refusal, active content rejection, cropped and hidden picture placeholders, ambiguous edits, signed packages, original image bytes, note positions and multi-paragraph notes with line breaks. |
 | Editable document imports | Passed | Linux Electron with native file dialogs stubbed. Imported Word and Markdown into the same project, previewed, edited and reopened the same drafts. Checked separate copies, all four save formats, plain references, prompt isolation, removing a linked draft, legacy attachments and unchanged original bytes. Verified the preview and editor computed font, size, colour, alignment, indentation and spacing against independent Word XML. |
 | Rich text editing | Passed | Linux Electron with native file choices stubbed. Checked typing, inline emphasis, six heading levels, quotes, list continuation and exit, clearing, undo and redo, proofreading styled words and reopening the draft. Verified a format-only change updates the Save indicator, Markdown syntax, Word styles, numbering and PDF list markers. |
 | Save and Save As | Passed | Linux Electron with native file choices stubbed. Opened all four real formats in Tern’s importer. Verified the current draft body, exclusion of comments, cancellation, per-draft destinations across reload, repeat saves, external changes and a 960 × 620 window. Node tests cover links, errors, changed files, cleanup and concurrent access. |
-| PDF printing | Passed | Separate Electron printing view. Checked page boundaries, markup handling, two different files in succession, cleanup and absence of file paths in the document. |
+| PDF printing | Passed | Separate Electron printing view. Checked images, table content, nested lists, notes at the end, remote image rejection, page boundaries, markup handling, two different files in succession, cleanup and absence of file paths in the document. |
 | Project workspace | Passed | Linux Electron with the native file chooser stubbed. Created two projects, imported a Markdown file, checked duplicate handling, attached an excerpt, checked prompt isolation and saved model and instruction choices after reload. Moved files and drafts, renamed and deleted projects, checked original file contents and separate training documents. |
 | Desktop writing and revisions | Passed | Real Qwen3 4B GGUF on Linux. Upgraded a V1 library, rewrote the second occurrence of a bold passage, checked anchored comments and emphasis, reloaded and saved the draft to plain text. The 1.7B generation, editorial review and V2 Markdown upgrade runs were checked in 2.6. |
 | Desktop training interface | Passed | Linux Electron, real renderer and host IPC, real persistence, fixture model process. Exercised blind voting, saving a version, selecting it independently of instructions across drafts, reload, review and switching back to a base model. |
 | npm audit | No known advisories reported | Checked both the production dependencies alone and the full npm graph including the editor build tools. |
-| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 90 packaged files with source. No model or user library is in the archive. |
+| Mac ZIP | Passed structural checks | Verified 25 arm64 Mach-O ad hoc signatures, signed resources, ZIP integrity, helper permissions, bundle ID and version. Compared 96 packaged files with source. No model or user library is in the archive. |
 
 All tests used synthetic or fictional material. The Linux Electron runs used the headless test runner with OS sandboxing disabled for that process. The build keeps renderer sandboxing, context isolation, no Node bridge beyond the explicit preload methods, a restrictive content security policy, and denied renderer networking. OS isolation still needs verification on macOS. No test establishes absence of security issues.
 
@@ -27,7 +29,7 @@ A 399,810-character synthetic manuscript used 1,967 styled paragraphs and 5,146 
 
 In a previous Linux test with synthetic prose, the proofreader found a typo near the end of 399,938 characters in about 7.3 seconds. A separate 400,000-character document test recovered the manuscript in Word format using python-docx. All 82,464 words matched pdftotext extraction across 150 PDF pages. These are individual checks on Linux. Results on macOS may differ.
 
-The small numerical test was rerun for 2.9. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
+The small numerical test was rerun for 3.0. Full-size worker experiments, runtime inspection and load measurements below were performed during development of 2.5. The training worker and pinned assets are unchanged.
 
 - The installer checks covered the pinned runtime and 40 distribution wheel hashes and reconstructed the Apple silicon runtime files on Linux. Prompt token sequences matched the two pinned Qwen3 templates for three conversation structures each.
 

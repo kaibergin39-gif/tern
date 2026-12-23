@@ -260,9 +260,11 @@ def verify(app):
                 "project-state.js", "projects.js", "projects.css", "workspaces.js", "workspaces.css",
                 "draft-tools.js", "draft-tools.css",
                 "format-state.js", "formatting.js", "formatting.css", "prosemirror.js",
+                "word-view.js", "word-view.css", "word-state.js",
             )]
             required += ["Resources/app/lib/" + f for f in (
                 "import.cjs", "import-common.cjs", "import-markdown.cjs", "import-word.cjs",
+                "word-sources.cjs", "word-structure.cjs", "word-roundtrip.cjs",
                 "document-formats.cjs", "draft-files.cjs", "print.html", "proofread.cjs", "proofreader.mjs",
             )]
             required.append("Resources/app/node_modules/markdown-it/package.json")
@@ -332,7 +334,7 @@ def main():
     args = parser.parse_args()
     subprocess.run(["node", "scripts/build-editor.mjs"], cwd=ROOT, check=True)
     args.cache.mkdir(parents=True, exist_ok=True)
-    output = args.output or ROOT.parent / ("Tern-2.9-Offline.zip" if args.model else "Tern-2.9-Mac.zip")
+    output = args.output or ROOT.parent / ("Tern-3.0-Offline.zip" if args.model else "Tern-3.0-Mac.zip")
     with tempfile.TemporaryDirectory(dir=args.cache.resolve()) as tmp:
         app = assemble(Path(tmp), args.cache, args.model, args.small)
         sign(app, args.cache)

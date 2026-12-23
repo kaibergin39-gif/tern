@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tern</title>
@@ -16,6 +16,8 @@
     <script defer src="edits.js"></script>
     <script defer src="format-state.js"></script>
     <script defer src="prosemirror.js"></script>
+    <script defer src="word-state.js"></script>
+    <script defer src="word-view.js"></script>
     <script defer src="formatting.js"></script>
     <script defer src="editor.js"></script>
     <script defer src="signals.js"></script>
@@ -36,6 +38,7 @@
     <link rel="stylesheet" href="draft-tools.css" />
     <script defer src="draft-tools.js"></script>
     <link rel="stylesheet" href="formatting.css" />
+    <link rel="stylesheet" href="word-view.css" />
     <script defer src="app.js"></script>
   </head>
   <body>

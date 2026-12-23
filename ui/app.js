@@ -264,7 +264,7 @@ function welcome() {
     '</div><div class="safety">' +
     ico('LockKeyhole', 16) +
     'Your writing stays on this Mac.</div></div><div class="subfoot">' +
-    '<span class="demo"><i></i> Tern 2.9</span><span>' +
+    '<span class="demo"><i></i> Tern 3.0</span><span>' +
     (model.available ? 'Writing model included' : 'One model download or local file') +
     '</span></div></section><div class="poster">' +
     poster +
@@ -641,7 +641,7 @@ function settings() {
     'Settings',
     'Device & privacy',
     'Writing on this Mac',
-    'Tern 2.9 · ' + device.chip + ' · ' + device.memory + ' GB memory',
+    'Tern 3.0 · ' + device.chip + ' · ' + device.memory + ' GB memory',
     modelCard() +
       '<div class="paper setlist">' +
       row(
@@ -708,6 +708,7 @@ function newDraft(
     craft: true,
     editorial: true,
   };
+  if (attachment?.word) d.word = structuredClone(attachment.word);
   if (attachment?.formatting) d.formatting = structuredClone(attachment.formatting);
   if (attachment?.source) attachment.source.draftId = id;
   db.drafts.unshift(d);
@@ -915,6 +916,7 @@ async function act(key) {
   if (busy && a !== 'stop' && a !== 'pauseReading') return;
   if (page === 'editor' && d && !dlg.open && !canLeaveComment(a)) return;
   if (page === 'instructions' && !['close', 'mdAbandon', 'mdCopyLocal'].includes(a) && !flushFile()) return;
+  if (page === 'editor' && d?.word && a.startsWith('word-')) return wordView.act(a, k);
   if (page === 'editor' && d && a === 'fmt') return manuscript.format(k);
   if (page === 'editor' && d && Object.hasOwn(draftTools.actions, a)) return draftTools.actions[a](k);
   if (a.startsWith('pj-')) return projects.act(a, k);
@@ -938,7 +940,7 @@ async function act(key) {
       return modal(
         'Your writing stays here',
         muted(
-          'Tern keeps local copies of imports, Markdown instructions, proposed changes, history, creative direction, notes, briefs, comments, drafts and pending editorial versions. Upgrades can leave local studio-v1.json and studio-v2.json backups until you erase local writing or remove the backups. No sign-in, tracking or cloud writing service is used.',
+          'Tern keeps private Word packages and local copies of imports, Markdown instructions, proposed changes, history, creative direction, notes, briefs, comments, drafts and pending editorial versions. Upgrades can leave local studio-v1.json and studio-v2.json backups until you erase local writing or remove the backups. No sign-in, tracking or cloud writing service is used.',
         ) +
           muted(
             'Your Mac stores this library in plain text under ' +

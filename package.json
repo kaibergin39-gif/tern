@@ -1,7 +1,7 @@
 {
   "name": "tern-private-writer",
   "productName": "Tern",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "description": "A private, offline writing studio for Mac.",
   "author": "Tern",
   "private": true,

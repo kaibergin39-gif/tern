@@ -66,6 +66,7 @@ function snapshot() {
   return {
     text,
     formatting,
+    word: doc().word,
     comments,
     action,
     review,
@@ -177,6 +178,7 @@ function editor() {
     '<input id="title" aria-label="Draft title" maxlength="160" placeholder="Untitled" value="' +
     esc(d.title) +
     '">' +
+    (d.word ? wordView.summary(d.word, true) : '') +
     '<div class="writing"><div id="draft" spellcheck="false"></div>' +
     '<div id="pins"></div></div></div></div>' +
     '<div class="readout"><div><span id="wc"></span><span id="reading"></span></div>' +
@@ -611,9 +613,14 @@ function choosePass(choice) {
   if (!swap) return;
   if (swap.text.length > 400000 || totalChars() + swap.text.length - d.text.length > 8000000)
     throw new Error('Free some library space before switching versions.');
+  const nextWord = TernWord.remap(d.word, d.text, swap.text, [
+    swap.editorial.start,
+    swap.caret - swap.text.length + d.text.length,
+  ]);
   if (dlg.open) close();
   finishManualSignal();
   remember();
+  d.word = nextWord;
   d.review = { ...d.review, editorial: swap.editorial };
   d.formatting = TernFormat.remap(d.formatting, d.text, swap.text, [
     swap.editorial.start,
@@ -915,6 +922,7 @@ function onEditorInput(el, e) {
     if (ed.composing) ed.composing = remap([ed.composing])[0];
     d.text = el.value;
     d.formatting = e.formatting;
+    d.word = e.word;
     if (e.inputType !== 'proofreading') queueManualSignal(before, d);
     draftTools.update();
     if (ed.priorAction) {
@@ -1142,6 +1150,7 @@ function applyOutput(result, start, end, action) {
   const next = d.text.slice(0, start) + replacement + d.text.slice(end);
   if (next.length > 400000 || totalChars() + next.length - d.text.length > 8000000)
     throw new Error('This draft or library is full. Export some work to make space.');
+  const nextWord = TernWord.remap(d.word, d.text, next, [start, end]);
   remember();
   const previous = d.review;
   d.review = previous
@@ -1149,6 +1158,7 @@ function applyOutput(result, start, end, action) {
     : {
         original: d.text,
         originalFormatting: d.formatting,
+        originalWord: d.word,
         originalComments: comments(),
         start,
         end,
@@ -1170,6 +1180,7 @@ function applyOutput(result, start, end, action) {
   d.comments = TernEdits.remap(comments(), d.text, next, [start, end]);
   d.formatting = TernFormat.remap(d.formatting, d.text, next, [start, end]);
   d.text = next;
+  d.word = nextWord;
   d.direction = '';
   d.action = 'continue';
   ed.priorAction = null;
@@ -1202,6 +1213,7 @@ function finishReview(restore) {
     remember();
     d.text = r.original;
     d.formatting = r.originalFormatting;
+    d.word = r.originalWord;
     d.comments = r.originalComments || [];
     d.action = r.action;
     selection = [r.start, r.end];
@@ -1210,6 +1222,7 @@ function finishReview(restore) {
       historyFor().undo.push({
         text: r.original,
         formatting: r.originalFormatting,
+        word: r.originalWord,
         comments: r.originalComments || [],
         action: r.action,
         review: null,

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'none'; style-src 'sha256-JQt5CMgIobihsOrjNn3Hq3RW1swGQ/271U8rMZZLBAg='; font-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'none'; style-src 'sha256-UOQ4AD6v700fGPN0X+/BsWxUlgf7S8DX1gG90vWrUbE='; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>Tern</title>
     <style>
@@ -74,6 +74,39 @@
         margin-inline: 0.5em 1em;
         padding-left: 1em;
         border-left: 1.5pt solid #829e97;
+      }
+      img {
+        max-width: 100%;
+        max-height: 235mm;
+        margin-block: 0.3em;
+        height: auto;
+        vertical-align: middle;
+        object-fit: contain;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        margin-block: 0.6em;
+      }
+      tr, section p {
+        break-inside: avoid;
+      }
+      td {
+        padding: 0.25em 0.45em;
+        border: 0.75pt solid #829e97;
+        vertical-align: top;
+      }
+      .marker {
+        display: inline-block;
+        min-width: 1.5em;
+        text-indent: 0;
+      }
+      section {
+        margin-top: 1em;
+        padding-top: 0.7em;
+        border-top: 0.75pt solid #829e97;
+        font-size: 10pt;
       }
     </style>
   </head>

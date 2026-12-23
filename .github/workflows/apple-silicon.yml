@@ -1,7 +1,7 @@
 name: Apple silicon preview
 on:
   push:
-    tags: ['v2.9.0-preview.1']
+    tags: ['v3.0.0-preview.1']
 permissions: {}
 jobs:
   verify-and-publish:
@@ -27,15 +27,15 @@ jobs:
       - name: Assemble, sign and verify the arm64 archive
         run: |
           python3 scripts/engine.py
-          python3 scripts/package.py --output Tern-2.9-Mac.zip
-          git archive --prefix=tern/ --format=zip -o Tern-2.9-Source.zip HEAD
-          sha256sum Tern-2.9-Mac.zip Tern-2.9-Source.zip > Tern-2.9-Checksums.txt
-          sha256sum --check Tern-2.9-Checksums.txt
+          python3 scripts/package.py --output Tern-3.0-Mac.zip
+          git archive --prefix=tern/ --format=zip -o Tern-3.0-Source.zip HEAD
+          sha256sum Tern-3.0-Mac.zip Tern-3.0-Source.zip > Tern-3.0-Checksums.txt
+          sha256sum --check Tern-3.0-Checksums.txt
       - name: Publish preview and matching checksums
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
-            --title "Tern 2.9 · Edit Word and Markdown project files" \
+            --title "Tern 3.0 · Edit Word documents with images, tables, footnotes and nested lists" \
             --notes-file docs/preview.md \
-            Tern-2.9-Mac.zip Tern-2.9-Source.zip Tern-2.9-Checksums.txt
+            Tern-3.0-Mac.zip Tern-3.0-Source.zip Tern-3.0-Checksums.txt
